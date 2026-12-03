@@ -749,7 +749,7 @@ dependencies:
     license: NOASSERTION
     verify: pypi
     lock: pypi/cfn.lock
-    lock_sha256: "642941a8fb4dd6000a26b08659820856d0ff2d964903af4a498aa67bf2edc45b"
+    lock_sha256: af549e1ff2741f15e8c317e7d30b8a7661466dc9197f4d7d15cae972a175009c
     files:
     - arch: x86_64
       pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-642941a8-cfn.tgz
@@ -767,7 +767,7 @@ dependencies:
     license: NOASSERTION
     verify: pypi
     lock: pypi/cookbook.lock
-    lock_sha256: "79e0f3835b694253d691e20de58dfd8ab60504862abce5e565acd3e92b23cc81"
+    lock_sha256: "14d504646680915116e9ba4e5b6606aad31ddb93d22624a9d1f3d68c1228c61d"
     files:
     - arch: x86_64
       pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-79e0f383-cookbook.tgz
@@ -785,7 +785,7 @@ dependencies:
     license: NOASSERTION
     verify: pypi
     lock: pypi/node.lock
-    lock_sha256: "16769e68808cb8a0afea14a83264f70d81ac608f04d10d288dc6c89d77adde77"
+    lock_sha256: "05b1c98c1299a1bd0c3cbe494a0c16f1104776b8c8a6a2b321209ac0b1911d7f"
     files:
     - arch: x86_64
       pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-16769e68-node.tgz
