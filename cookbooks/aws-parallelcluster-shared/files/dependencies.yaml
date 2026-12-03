@@ -677,38 +677,38 @@ dependencies:
       arch: x86_64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
       pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
-      sha256: null
-      crc64nvme: null
+      sha256: "3afc8fb264d523377fb202df2b4d20c0d2fae0091b46792564525e5b62d1738e"
+      crc64nvme: ngv2rL3wfmc=
     - os: [amzn2023]
       arch: aarch64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
       pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
-      sha256: null
-      crc64nvme: null
+      sha256: "417dc8ec749734343d2579863c395039e328bdda6ff36f591c43bbdd274a9cf5"
+      crc64nvme: YSUcjAqsUoQ=
     - os: [rhel8, rocky8]
       arch: x86_64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
       pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
-      sha256: null
-      crc64nvme: null
+      sha256: a19d52847d7ad22bba689c7ee9df0c7d079d65c5e1c453a5e353e6bc67985151
+      crc64nvme: GAqY40JGbbI=
     - os: [rhel8, rocky8]
       arch: aarch64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
       pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
-      sha256: null
-      crc64nvme: null
+      sha256: ec4ba6ddcc280cd7096b75fcb2ccac14329ec000d1b507353159502a6bfbd829
+      crc64nvme: "0i2dRZWGPqY="
     - os: [rhel9, rocky9]
       arch: x86_64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
       pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
-      sha256: null
-      crc64nvme: null
+      sha256: b9c10d4dc9959aecf1b94dd41783df450cd463f5d47cf1eedf4c939e0531e58e
+      crc64nvme: XG/wYe1iUwg=
     - os: [rhel9, rocky9]
       arch: aarch64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
       pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
-      sha256: null
-      crc64nvme: null
+      sha256: fd9346e5f7af8f4a1cb6264b09e5901ceac780c1756b7507b648fe0dab4828cb
+      crc64nvme: oEdw4x+JGAs=
     - os: [ubuntu2204]
       arch: x86_64
       vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
