@@ -41,7 +41,7 @@ dependencies:
   cinc:
     track: latest
     version: "19.4.46"
-    license: NOASSERTION
+    license: Apache-2.0
     verify: none
     files: []
   cuda:
