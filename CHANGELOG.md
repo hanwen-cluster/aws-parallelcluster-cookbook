@@ -20,6 +20,16 @@ This file is used to list changes made in each version of the AWS ParallelCluste
   storage, or leave the permissions of the file system unchanged when `SetPermissions` is `false`.
 
 **CHANGES**
+- Read every third-party dependency (versions, file names, URLs and checksums) from
+  `cookbooks/aws-parallelcluster-shared/files/dependencies.yaml`, and check the sha256 of every file downloaded at
+  AMI build time. To install another version through `DevSettings/Cookbook/ExtraChefAttributes`, override its entry,
+  e.g. `{"cluster": {"dependencies": {"efa": {"version": "1.52.0", "files": [{"url": "...", "sha256": "..."}]}}}}`;
+  overriding the former attributes (e.g. `cluster.efa.version`) no longer changes what is installed.
+- Build Slurm from its release tarball (`slurm-<x.y.z>.tar.bz2`) instead of the GitHub tag archive.
+- Upgrade Slurm to 25.11.9, EFA installer to 1.52.0, NVIDIA driver to 595.112.13, DCGM to 4.8.0-2, Intel MPI to
+  2021.19.2.17, Arm Performance Libraries to 26.07, GDRCopy to 2.7, efs-utils to 3.4.0 and aws-cfn-bootstrap to 2.0-42,
+  and rebuild the PyPI dependencies of the cookbook, node and cfn-bootstrap virtual environments from hash-locked
+  requirements.
 - Run the GPU health check only on the GPUs allocated to the job, to avoid interfering with other jobs on the node,
   and run the checks of concurrent jobs at the same time instead of skipping them. Concurrent checks require the
   `nvidia-dcgm` service not to be running.

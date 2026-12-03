@@ -15,8 +15,9 @@ describe 'aws-parallelcluster-platform::cookbook_virtualenv' do
       cached(:pip_install_s3_bash_code) do
         <<-REQ
       set -e
-      tar xzf cookbook-dependencies.tgz
-      cd #{dependency_package_name}
+      mkdir -p cookbook-dependencies
+      tar xzf cookbook-dependencies.tgz -C cookbook-dependencies --strip-components 1
+      cd cookbook-dependencies
       #{virtualenv_path}/bin/pip install -r #{base_dir}/cookbook-requirements.txt -f ./ --no-index
         REQ
       end
@@ -68,7 +69,7 @@ describe 'aws-parallelcluster-platform::cookbook_virtualenv' do
 
             if install_from_internet
               it 'does not download cookbook dependencies from S3' do
-                is_expected.not_to create_remote_file("#{base_dir}/cookbook-dependencies.tgz")
+                is_expected.not_to download_dependency_download('pypi_cookbook')
               end
 
               it 'does not install python packages from S3' do
@@ -84,7 +85,7 @@ describe 'aws-parallelcluster-platform::cookbook_virtualenv' do
               end
             else
               it 'downloads cookbook dependencies from S3' do
-                is_expected.to create_remote_file_if_missing("#{base_dir}/cookbook-dependencies.tgz")
+                is_expected.to download_dependency_download('pypi_cookbook').with(destination: "#{base_dir}/cookbook-dependencies.tgz")
               end
 
               it 'installs python packages from S3' do

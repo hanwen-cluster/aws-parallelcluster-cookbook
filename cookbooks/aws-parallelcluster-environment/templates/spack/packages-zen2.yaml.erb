@@ -56,7 +56,7 @@ packages:
     buildable: false
     externals:
       - prefix: /opt/slurm/
-        spec: slurm@<%= node['cluster']['slurm']['version'] %> +pmix
+        spec: slurm@<%= node['cluster']['dependencies']['slurm']['version'] %> +pmix
   stream:
     require:
       - one_of: ["stream@5.10 +openmp cflags=\"-qopt-streaming-stores=always -mcmodel=large -O3 -shared-intel -qopenmp -DSTREAM_ARRAY_SIZE=268435456 -DNTIMES=100\""]

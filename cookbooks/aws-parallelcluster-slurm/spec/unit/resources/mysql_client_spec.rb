@@ -35,10 +35,19 @@ describe 'mysql_client:setup' do
           end
         end
         cached(:package_platform) { "el/#{el_version}/#{architecture}" }
-        cached(:package_base_url) { "#{mysql_base_url}/#{package_platform}" }
+        cached(:components) { %w(common client-plugins libs devel) }
         cached(:mysql_rpm_filenames) do
-          components = %w(common client-plugins libs devel)
           components.map { |c| "mysql-community-#{c}-#{package_version}.el#{el_version}.#{architecture}.rpm" }
+        end
+        cached(:mysql_dependency) do
+          files = components.zip(mysql_rpm_filenames).map do |component, rpm|
+            { 'arch' => architecture, 'component' => component,
+              'url' => "https://repo.mysql.com/yum/mysql-8.4-community/#{package_platform}/#{rpm}",
+              'path' => "mysql/#{package_platform}/#{rpm}", 'sha256' => 'abc' }
+          end
+          files << { 'component' => 'source', 'url' => "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-#{package_source_version}.tar.gz",
+                     'path' => "mysql/source/mysql-#{package_source_version}.tar.gz", 'sha256' => 'def' }
+          { 'version' => package_source_version, 'files' => files }
         end
         # Ubuntu installs from the apt repository by package name; RHEL-based
         # platforms install the downloaded RPMs directly (see mysql_rpm_filenames).
@@ -54,9 +63,7 @@ describe 'mysql_client:setup' do
             node.automatic['kernel']['machine'] = architecture
             node.override['cluster']['sources_dir'] = source_dir
             node.override['cluster']['artifacts_s3_url'] = s3_url
-            node.override['cluster']['mysql']['version'] = package_version
-            node.override['cluster']['mysql']['source_version'] = package_source_version
-            node.override['cluster']['mysql']['base_url'] = mysql_base_url
+            node.override['cluster']['dependencies']['mysql'] = mysql_dependency
           end
           ConvergeMysqlClient.setup(runner)
         end
@@ -68,12 +75,9 @@ describe 'mysql_client:setup' do
 
         if %w(amazon centos redhat rocky).include?(platform)
           it 'downloads each MySQL RPM and installs them in one transaction' do
-            mysql_rpm_filenames.each do |rpm|
-              is_expected.to create_if_missing_remote_file("/tmp/#{rpm}")
-                .with(source: "#{package_base_url}/#{rpm}")
-                .with(mode: '0644')
-                .with(retries: 3)
-                .with(retry_delay: 5)
+            components.zip(mysql_rpm_filenames).each do |component, rpm|
+              is_expected.to download_dependency_download("mysql #{component}")
+                .with(dependency: 'mysql', component: component, destination: "/tmp/#{rpm}")
             end
 
             is_expected.to run_bash('Install MySQL packages')
@@ -81,7 +85,7 @@ describe 'mysql_client:setup' do
               .with(group: 'root')
               .with(cwd: '/tmp')
               .with(code: %(        set -e
-        yum install -y #{mysql_rpm_filenames.join(' ')}
+        yum install -y #{mysql_rpm_filenames.map { |rpm| "/tmp/#{rpm}" }.join(' ')}
 ))
           end
 

@@ -13,56 +13,23 @@
 # See the License for the specific language governing permissions and limitations under the License.
 
 action :install_package do
-  if package_version.start_with?("3.")
-    packages_urls_list = [dcgm_package]
-    package_url_separator = "-"
-  else
-    packages_urls_list = [dcgm4_core_package, dcgm4_package]
-    package_url_separator = "."
-  end
-  packages_urls_list.each do |package|
-    remote_file "#{node['cluster']['sources_dir']}/#{package}-#{package_version}.rpm" do
-      source dcgm_url(package, package_url_separator)
-      mode '0644'
-      retries 3
-      retry_delay 5
-      action :create_if_missing
+  %w(core cuda).each do |dcgm_component|
+    package_file = "#{node['cluster']['sources_dir']}/#{dependency_file_name('dcgm', dcgm_component)}"
+    dependency_download "dcgm #{dcgm_component}" do
+      dependency 'dcgm'
+      component dcgm_component
+      destination package_file
     end
 
-    bash "Install #{package}" do
+    bash "Install DCGM #{dcgm_component}" do
       user 'root'
       cwd node['cluster']['sources_dir']
       code <<-DCGM_INSTALL
       set -e
-      yum install -y #{package}-#{package_version}.rpm
+      yum install -y #{package_file}
       DCGM_INSTALL
       retries 3
       retry_delay 5
     end
   end
-end
-
-def dcgm_package
-  'datacenter-gpu-manager'
-end
-
-def dcgm4_package
-  "#{dcgm_package}-4-cuda13"
-end
-
-def dcgm4_core_package
-  "#{dcgm_package}-4-core"
-end
-
-def arch_suffix
-  arm_instance? ? 'aarch64' : 'x86_64'
-end
-
-def dcgm_url(package, separator)
-  nvidia_package_url(node['cluster']['nvidia']['dcgm_base_url'], platform,
-    "#{package}-#{package_version}#{separator}#{arch_suffix}.rpm")
-end
-
-def package_version
-  node['cluster']['nvidia']['dcgm_version']
 end

@@ -33,7 +33,22 @@ action :setup do
 end
 
 def package_version
-  node['cluster']['enroot']['version']
+  dependency_version('enroot')
+end
+
+action_class do
+  # Download the enroot and enroot+caps packages from dependencies.yaml; returns their local paths.
+  def download_enroot_packages
+    %w(enroot caps).map do |enroot_component|
+      path = "#{node['cluster']['sources_dir']}/#{dependency_file_name('enroot', enroot_component)}"
+      dependency_download "enroot #{enroot_component}" do
+        dependency 'enroot'
+        component enroot_component
+        destination path
+      end
+      path
+    end
+  end
 end
 
 def enroot_installed
