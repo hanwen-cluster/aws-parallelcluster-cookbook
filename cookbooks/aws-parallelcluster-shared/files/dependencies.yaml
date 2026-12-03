@@ -541,8 +541,8 @@ dependencies:
     files:
     - vendor_url: https://github.com/benmcollins/libjwt/archive/refs/tags/v1.18.3.tar.gz
       pcluster_s3_path: dependencies/jwt/v1.18.3.tar.gz
-      sha256: null
-      crc64nvme: null
+      sha256: cf5c79c98d8330520b3f5099d594f23bb0f98cbd1743b72a8627b1cb1ab18e7b
+      crc64nvme: TBdY6ZkPkdQ=
   munge:
     track: latest
     version: "0.5.18"
