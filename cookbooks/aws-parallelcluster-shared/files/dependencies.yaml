@@ -260,6 +260,20 @@ dependencies:
     license: LicenseRef-AWS-DCV-EULA
     verify: sha_file
     files:
+    - os: [amzn2023]
+      arch: x86_64
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz.sha256sum
+      sha256: "2e698abfd3b207b41dbfbbe3dc9512abac338b8ecf227bb01d53aafcd62ea855"
+      crc64nvme: YreEpahBxyw=
+    - os: [amzn2023]
+      arch: aarch64
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
+      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz.sha256sum
+      sha256: f32d25efc9e15249f2f19622d381d579c15c6fe70cffc437d91b64fc72927065
+      crc64nvme: ERNYBlaVVGA=
     - os: [rhel8, rocky8]
       arch: x86_64
       vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-x86_64.tgz
@@ -288,20 +302,6 @@ dependencies:
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-aarch64.tgz.sha256sum
       sha256: "29876a1df890cded7fe25bc9cf71709013c8d7952b8cf918485f92152110bd86"
       crc64nvme: MzT01MpizfQ=
-    - os: [amzn2023]
-      arch: x86_64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz.sha256sum
-      sha256: "2e698abfd3b207b41dbfbbe3dc9512abac338b8ecf227bb01d53aafcd62ea855"
-      crc64nvme: YreEpahBxyw=
-    - os: [amzn2023]
-      arch: aarch64
-      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
-      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
-      checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz.sha256sum
-      sha256: f32d25efc9e15249f2f19622d381d579c15c6fe70cffc437d91b64fc72927065
-      crc64nvme: ERNYBlaVVGA=
     - os: [ubuntu2204]
       arch: x86_64
       vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
