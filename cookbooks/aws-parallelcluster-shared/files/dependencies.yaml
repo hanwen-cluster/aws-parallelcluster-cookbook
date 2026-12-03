@@ -42,7 +42,7 @@ dependencies:
     track: latest
     version: "19.4.46"
     license: Apache-2.0
-    verify: none
+    verify: omnitruck
     files: []
   cuda:
     track: "13.2.x"
