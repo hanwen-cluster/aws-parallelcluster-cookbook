@@ -83,24 +83,22 @@ action :setup do
   end
 
   gcc_version = dependency_version(gcc_dependency)
-  gcc_tarball = "#{new_resource.sources_dir}/#{dependency_file_name(gcc_dependency, 'source')}"
+  gcc_tarball = "#{new_resource.sources_dir}/#{dependency_file_name(gcc_dependency)}"
   gcc_prerequisites_dir = "#{new_resource.sources_dir}/gcc-#{gcc_version}-prerequisites"
 
   # Get gcc tarball
-  dependency_download "#{gcc_dependency} source" do
-    dependency gcc_dependency
-    component 'source'
+  dependency_download gcc_dependency do
     destination gcc_tarball
   end
 
   # Get the gcc prerequisites (gmp, mpfr, mpc, isl), so download_prerequisites only checks and unpacks them.
   # This supports build image in isolated environments.
   directory gcc_prerequisites_dir
-  %w(gmp mpfr mpc isl).each do |prerequisite|
-    prerequisite_path = "#{gcc_prerequisites_dir}/#{dependency_file_name(gcc_dependency, prerequisite)}"
-    dependency_download "#{gcc_dependency} #{prerequisite}" do
-      dependency gcc_dependency
-      component prerequisite
+  dependency_files("#{gcc_dependency}_prerequisites").each do |record|
+    prerequisite_path = "#{gcc_prerequisites_dir}/#{ParallelClusterDependencies.file_name(record)}"
+    dependency_download "#{gcc_dependency}_prerequisites #{::File.basename(prerequisite_path)}" do
+      dependency "#{gcc_dependency}_prerequisites"
+      file_record record
       destination prerequisite_path
     end
   end

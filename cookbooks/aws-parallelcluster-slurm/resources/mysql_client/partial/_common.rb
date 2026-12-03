@@ -36,6 +36,6 @@ end
 action_class do
   # Public link to the MySQL source tarball we mirror (GPL source offer).
   def package_source
-    dependency_file_url('mysql', 'source')
+    dependency_file_url('mysql_source')
   end
 end

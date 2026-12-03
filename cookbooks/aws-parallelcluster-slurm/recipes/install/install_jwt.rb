@@ -15,10 +15,10 @@
 # OR CONDITIONS OF ANY KIND, express or implied. See the License for the specific language governing permissions and
 # limitations under the License.
 
-jwt_version = dependency_version('libjwt')
+jwt_version = dependency_version('jwt')
 jwt_tarball = "#{node['cluster']['sources_dir']}/libjwt-#{jwt_version}.tar.gz"
 
-dependency_download 'libjwt' do
+dependency_download 'jwt' do
   destination jwt_tarball
 end
 

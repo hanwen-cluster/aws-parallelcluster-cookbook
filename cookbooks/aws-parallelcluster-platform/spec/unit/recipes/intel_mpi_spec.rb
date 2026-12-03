@@ -9,10 +9,10 @@ describe 'aws-parallelcluster-platform::intel_mpi' do
     runner = ChefSpec::Runner.new do |node|
       node.override['cluster']['sources_dir'] = source_dir
       node.override['cluster']['region'] = aws_region
-      node.override['cluster']['dependencies']['intel_mpi'] = {
+      node.override['cluster']['intelmpi'] = {
         'version' => intelmpi_full_version,
-        'files' => [{ 'arch' => 'x86_64', 'url' => "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/uuid/intel-mpi-#{intelmpi_full_version}_offline.sh",
-                      'path' => "impi/intel-mpi-#{intelmpi_full_version}_offline.sh", 'sha256' => 'abc' }],
+        'files' => [{ 'arch' => 'x86_64', 'vendor_url' => "https://registrationcenter-download.intel.com/akdlm/IRC_NAS/uuid/intel-mpi-#{intelmpi_full_version}_offline.sh",
+                      'pcluster_s3_path' => "impi/intel-mpi-#{intelmpi_full_version}_offline.sh", 'sha256' => 'abc' }],
       }
     end
     runner.converge(described_recipe)
@@ -23,7 +23,7 @@ describe 'aws-parallelcluster-platform::intel_mpi' do
   end
 
   it 'shares the major.minor version with InSpec tests' do
-    expect(chef_run.node['cluster']['intelmpi']['version']).to eq(intelmpi_version)
+    expect(chef_run.node['cluster']['intelmpi']['major_minor_version']).to eq(intelmpi_version)
   end
 
   it 'installs modules' do
@@ -31,7 +31,7 @@ describe 'aws-parallelcluster-platform::intel_mpi' do
   end
 
   it 'fetches intel mpi installer script' do
-    is_expected.to download_dependency_download('intel_mpi').with(
+    is_expected.to download_dependency_download('intelmpi').with(
       destination: "#{source_dir}/intel-mpi-#{intelmpi_full_version}_offline.sh",
       mode: '0744'
     )

@@ -6,7 +6,7 @@ efa_version = '1.51.0'
 efa_checksum = '83993044fa4df3dc2f8b5c2f7051d61b9689441be023a2c92ea51d3f53f2465c'
 efa_dependency = {
   'version' => efa_version,
-  'files' => [{ 'url' => "https://efa-installer.amazonaws.com/aws-efa-installer-#{efa_version}.tar.gz", 'sha256' => efa_checksum }],
+  'files' => [{ 'vendor_url' => "https://efa-installer.amazonaws.com/aws-efa-installer-#{efa_version}.tar.gz", 'download_url' => "https://efa-installer.amazonaws.com/aws-efa-installer-#{efa_version}.tar.gz", 'sha256' => efa_checksum }],
 }
 
 class ConvergeEfa
@@ -32,7 +32,7 @@ end
 describe 'efa:property' do
   cached(:chef_run) do
     ChefSpec::SoloRunner.new(step_into: ['efa']) do |node|
-      node.override['cluster']['dependencies']['efa'] = efa_dependency
+      node.override['cluster']['efa'] = efa_dependency
     end
   end
 
@@ -61,7 +61,7 @@ describe 'efa:setup' do
       let(:chef_run) do
         runner(platform: platform, version: version, step_into: ['efa']) do |node|
           if platform == 'redhat'; node.automatic['platform_version'] = "8.7" end
-          node.override['cluster']['dependencies']['efa'] = efa_dependency
+          node.override['cluster']['efa'] = efa_dependency
           node.override['cluster']['sources_dir'] = source_dir
         end
       end
@@ -226,7 +226,7 @@ describe 'efa:setup in an isolated region' do
   cached(:chef_run) do
     allow_any_instance_of(Object).to receive(:aws_region).and_return('us-iso-east-1')
     runner = runner(platform: 'amazon', version: '2023', step_into: ['efa']) do |node|
-      node.override['cluster']['dependencies']['efa'] = efa_dependency
+      node.override['cluster']['efa'] = efa_dependency
       node.override['cluster']['sources_dir'] = source_dir
     end
     stubs_for_provider('efa') do |resource|

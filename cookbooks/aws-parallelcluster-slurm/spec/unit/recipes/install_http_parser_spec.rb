@@ -21,10 +21,10 @@ describe 'aws-parallelcluster-slurm http_parser download' do
     cached(:chef_run) do
       test_runner = runner(platform: 'amazon', version: '2023', step_into: ['slurm_dependencies']) do |node|
         node.override['cluster']['sources_dir'] = cluster_sources_dir
-        node.override['cluster']['dependencies']['http_parser'] = {
+        node.override['cluster']['http_parser'] = {
           'version' => http_parser_version,
-          'files' => [{ 'os' => %w(amzn2023), 'url' => "https://github.com/nodejs/http-parser/archive/refs/tags/v#{http_parser_version}.tar.gz",
-                        'path' => "dependencies/http_parser/v#{http_parser_version}.tar.gz", 'sha256' => 'abc' }],
+          'files' => [{ 'os' => %w(amzn2023), 'vendor_url' => "https://github.com/nodejs/http-parser/archive/refs/tags/v#{http_parser_version}.tar.gz",
+                        'pcluster_s3_path' => "dependencies/http_parser/v#{http_parser_version}.tar.gz", 'sha256' => 'abc' }],
         }
       end
       test_runner.converge_dsl('aws-parallelcluster-slurm') do

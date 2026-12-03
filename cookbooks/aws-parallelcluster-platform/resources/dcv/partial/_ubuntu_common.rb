@@ -14,19 +14,19 @@
 # See the License for the specific language governing permissions and limitations under the License.
 
 def dcv_server
-  "nice-dcv-server_#{dcv_subversion('server')}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-dcv-server')
 end
 
 def xdcv
-  "nice-xdcv_#{dcv_subversion('xdcv')}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-xdcv')
 end
 
 def dcv_web_viewer
-  "nice-dcv-web-viewer_#{dcv_subversion('web_viewer')}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-dcv-web-viewer')
 end
 
 def dcv_gl
-  "/nice-dcv-gl_#{dcv_subversion('gl')}_#{dcv_pkg_arch}.#{node['cluster']['base_os']}.deb"
+  dcv_package_file('nice-dcv-gl')
 end
 
 action_class do

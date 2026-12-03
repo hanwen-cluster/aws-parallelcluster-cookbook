@@ -7,12 +7,12 @@ enroot_dependency = {
   'version' => package_version,
   'files' => %w(x86_64 aarch64).product(%w(enroot caps)).flat_map do |arch, component|
     [
-      { 'os' => rhel_family, 'arch' => arch, 'component' => component,
-        'url' => "https://github.com/NVIDIA/enroot/releases/download/v1/#{component}-#{arch}.rpm",
-        'path' => "dependencies/enroot/#{component}-#{arch}.rpm", 'sha256' => 'abc' },
-      { 'os' => ubuntu, 'arch' => arch, 'component' => component,
-        'url' => "https://github.com/NVIDIA/enroot/releases/download/v1/#{component}_#{arch}.deb",
-        'path' => "dependencies/enroot/#{component}_#{arch}.deb", 'sha256' => 'abc' },
+      { 'os' => rhel_family, 'arch' => arch,
+        'vendor_url' => "https://github.com/NVIDIA/enroot/releases/download/v1/#{component}-#{arch}.rpm",
+        'pcluster_s3_path' => "dependencies/enroot/#{component}-#{arch}.rpm", 'sha256' => 'abc' },
+      { 'os' => ubuntu, 'arch' => arch,
+        'vendor_url' => "https://github.com/NVIDIA/enroot/releases/download/v1/#{component}_#{arch}.deb",
+        'pcluster_s3_path' => "dependencies/enroot/#{component}_#{arch}.deb", 'sha256' => 'abc' },
     ]
   end,
 }
@@ -32,7 +32,7 @@ describe 'aws-parallelcluster-platform::enroot:package_version' do
       cached(:chef_run) do
         allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(false)
         runner(platform: platform, version: version, step_into: ['enroot']) do |node|
-          node.override['cluster']['dependencies']['enroot'] = enroot_dependency
+          node.override['cluster']['enroot'] = enroot_dependency
         end
       end
       cached(:resource) do
@@ -87,7 +87,7 @@ describe 'aws-parallelcluster-platform::enroot:setup' do
             allow(res).to receive(:enroot_installed).and_return(true)
           end
           runner(platform: platform, version: version, step_into: ['enroot']) do |node|
-            node.override['cluster']['dependencies']['enroot'] = enroot_dependency
+            node.override['cluster']['enroot'] = enroot_dependency
             node.override['cluster']['examples_dir'] = cluster_examples_dir
           end
         end
@@ -110,7 +110,7 @@ describe 'aws-parallelcluster-platform::enroot:setup' do
           allow(res).to receive(:enroot_installed).and_return(false)
         end
         runner(platform: platform, version: version, step_into: ['enroot']) do |node|
-          node.override['cluster']['dependencies']['enroot'] = enroot_dependency
+          node.override['cluster']['enroot'] = enroot_dependency
           node.override['cluster']['examples_dir'] = cluster_examples_dir
           node.override['cluster']['enroot']['persistent_dir'] = enroot_persistent_dir
           node.override['cluster']['enroot']['temporary_dir'] = enroot_temporary_dir
@@ -148,11 +148,12 @@ describe 'aws-parallelcluster-platform::enroot:setup' do
 
           it 'downloads the enroot and enroot+caps packages from dependencies.yaml' do
             ext = platform == 'ubuntu' ? 'deb' : 'rpm'
-            is_expected.to download_dependency_download('enroot enroot').with(
-              dependency: 'enroot', component: 'enroot',
-              destination: "#{chef_run.node['cluster']['sources_dir']}/#{ext == 'deb' ? 'enroot_x86_64.deb' : 'enroot-x86_64.rpm'}"
+            enroot_file = ext == 'deb' ? 'enroot_x86_64.deb' : 'enroot-x86_64.rpm'
+            caps_file = ext == 'deb' ? 'caps_x86_64.deb' : 'caps-x86_64.rpm'
+            is_expected.to download_dependency_download("enroot #{enroot_file}").with(
+              dependency: 'enroot', destination: "#{chef_run.node['cluster']['sources_dir']}/#{enroot_file}"
             )
-            is_expected.to download_dependency_download('enroot caps').with(dependency: 'enroot', component: 'caps')
+            is_expected.to download_dependency_download("enroot #{caps_file}").with(dependency: 'enroot')
           end
 
           it 'installs Enroot' do

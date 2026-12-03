@@ -239,16 +239,14 @@ class CriticalSoftwareVersions(Check):
         components = [
             _Component(
                 "Slurm",
-                ("cluster", "dependencies", "slurm", "version"),
+                ("cluster", "slurm", "version"),
                 lambda: software_versions.slurm_version(install_dir),
-                legacy_attribute_path=("cluster", "slurm", "version"),
             ),
             _Component(
                 "EFA",
-                ("cluster", "dependencies", "efa", "version"),
+                ("cluster", "efa", "version"),
                 software_versions.efa_installer_version,
                 EFA_DRIVER_KERNEL_MODULE,
-                legacy_attribute_path=("cluster", "efa", "version"),
             ),
         ]
 
@@ -264,20 +262,20 @@ class CriticalSoftwareVersions(Check):
         components += [
             _Component(
                 _NVIDIA_DRIVER,
-                ("cluster", "dependencies", "nvidia_driver", "version"),
+                ("cluster", "nvidia_driver", "version"),
                 software_versions.nvidia_driver_version,
                 NVIDIA_DRIVER_KERNEL_MODULE,
                 legacy_attribute_path=("cluster", "nvidia", "driver_version"),
             ),
             _Component(
                 "CUDA",
-                ("cluster", "dependencies", "cuda", "version"),
+                ("cluster", "cuda", "version"),
                 software_versions.cuda_version,
                 legacy_attribute_path=("cluster", "nvidia", "cuda", "version"),
             ),
             _Component(
                 "NVIDIA GDRCopy",
-                ("cluster", "dependencies", "gdrcopy", "version"),
+                ("cluster", "gdrcopy", "version"),
                 software_versions.gdrcopy_version,
                 GDRCOPY_KERNEL_MODULE,
                 legacy_attribute_path=("cluster", "nvidia", "gdrcopy", "version"),

@@ -42,16 +42,17 @@ describe 'arm_pl:setup' do
       cached(:gcc_prerequisites_dir) { "#{sources_dir}/gcc-#{gcc_version}-prerequisites" }
       cached(:gcc_prerequisites) { %w(gmp mpfr mpc isl) }
       cached(:dependencies) do
-        gcc_files = [{ 'component' => 'source', 'url' => "https://ftp.gnu.org/gnu/gcc/gcc-#{gcc_version}/gcc-#{gcc_version}.tar.gz",
-                       'path' => "dependencies/gcc/gcc-#{gcc_version}.tar.gz", 'sha256' => 'abc' }]
-        gcc_prerequisites.each do |prerequisite|
-          gcc_files << { 'component' => prerequisite, 'url' => "https://gcc.gnu.org/pub/gcc/infrastructure/#{prerequisite}-1.tar.bz2",
-                         'path' => "dependencies/gcc/prerequisites/#{prerequisite}-1.tar.bz2", 'sha256' => 'abc' }
+        gcc_files = [{ 'vendor_url' => "https://ftp.gnu.org/gnu/gcc/gcc-#{gcc_version}/gcc-#{gcc_version}.tar.gz",
+                       'pcluster_s3_path' => "dependencies/gcc/gcc-#{gcc_version}.tar.gz", 'sha256' => 'abc' }]
+        prerequisite_files = gcc_prerequisites.map do |prerequisite|
+          { 'vendor_url' => "https://gcc.gnu.org/pub/gcc/infrastructure/#{prerequisite}-1.tar.bz2",
+            'pcluster_s3_path' => "dependencies/gcc/prerequisites/#{prerequisite}-1.tar.bz2", 'sha256' => 'abc' }
         end
         {
           'armpl' => { 'version' => armpl_version,
-                       'files' => [{ 'url' => "https://developer.arm.com/#{armpl_tarball_name}", 'path' => "armpl/#{armpl_tarball_name}", 'sha256' => 'abc' }] },
+                       'files' => [{ 'vendor_url' => "https://developer.arm.com/#{armpl_tarball_name}", 'pcluster_s3_path' => "armpl/#{armpl_tarball_name}", 'sha256' => 'abc' }] },
           gcc_dependency => { 'version' => gcc_version, 'files' => gcc_files },
+          "#{gcc_dependency}_prerequisites" => { 'version' => gcc_version, 'files' => prerequisite_files },
         }
       end
       cached(:gcc_modulefile) { "/opt/arm/armpl/#{armpl_version}/modulefiles/armpl/gcc-#{gcc_major_minor_version}" }
@@ -61,7 +62,7 @@ describe 'arm_pl:setup' do
           runner = runner(platform: platform, version: version, step_into: ['arm_pl']) do |node|
             node.override['conditions']['arm_pl_supported'] = false
             node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.amazonaws.com/archives"
-            dependencies.each { |name, entry| node.override['cluster']['dependencies'][name] = entry }
+            dependencies.each { |name, entry| node.override['cluster'][name] = entry }
           end
           ConvergeArmPl.setup(runner)
         end
@@ -79,7 +80,7 @@ describe 'arm_pl:setup' do
             node.override['cluster']['sources_dir'] = sources_dir
             node.override['cluster']['region'] = aws_region
             node.override['cluster']['artifacts_s3_url'] = "https://bucket.s3.amazonaws.com/archives"
-            dependencies.each { |name, entry| node.override['cluster']['dependencies'][name] = entry }
+            dependencies.each { |name, entry| node.override['cluster'][name] = entry }
           end
           allow_any_instance_of(Object).to receive(:aws_domain).and_return(aws_domain)
           ConvergeArmPl.setup(runner)
@@ -143,16 +144,16 @@ describe 'arm_pl:setup' do
         end
 
         it 'downloads gcc tarball' do
-          is_expected.to download_dependency_download("#{gcc_dependency} source").with(
-            dependency: gcc_dependency, component: 'source', destination: gcc_tarball
+          is_expected.to download_dependency_download(gcc_dependency).with(
+            destination: gcc_tarball
           )
         end
 
         it 'downloads the gcc prerequisites from dependencies.yaml' do
           is_expected.to create_directory(gcc_prerequisites_dir)
           gcc_prerequisites.each do |prerequisite|
-            is_expected.to download_dependency_download("#{gcc_dependency} #{prerequisite}").with(
-              dependency: gcc_dependency, component: prerequisite,
+            is_expected.to download_dependency_download("#{gcc_dependency}_prerequisites #{prerequisite}-1.tar.bz2").with(
+              dependency: "#{gcc_dependency}_prerequisites",
               destination: "#{gcc_prerequisites_dir}/#{prerequisite}-1.tar.bz2"
             )
           end

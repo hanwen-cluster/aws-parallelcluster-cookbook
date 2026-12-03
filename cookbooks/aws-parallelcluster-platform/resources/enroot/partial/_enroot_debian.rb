@@ -15,7 +15,7 @@
 action :install_package do
   return unless nvidia_enabled? || nvidia_installed?
 
-  enroot_package, enroot_caps_package = download_enroot_packages
+  enroot_packages = download_enroot_packages.join(' ')
 
   bash "Install enroot" do
     user 'root'
@@ -23,7 +23,7 @@ action :install_package do
     code <<-ENROOT_INSTALL
       set -e
       apt-get install -y jq squashfs-tools parallel fuse-overlayfs pigz squashfuse zstd
-      apt install -y #{enroot_package} #{enroot_caps_package}
+      apt install -y #{enroot_packages}
 
       ln -s /usr/share/enroot/hooks.d/50-slurm-pmi.sh /etc/enroot/hooks.d/
       ln -s /usr/share/enroot/hooks.d/50-slurm-pytorch.sh /etc/enroot/hooks.d/

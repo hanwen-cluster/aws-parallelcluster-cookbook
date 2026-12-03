@@ -42,9 +42,9 @@ end
 def nvidia_repo_dependencies(node, debian)
   %w(nvidia_driver cuda).each do |dependency|
     file = nvidia_repo_file("#{dependency}-local-repo", debian)
-    node.override['cluster']['dependencies'][dependency] = {
+    node.override['cluster'][dependency] = {
       'version' => '1.2.3',
-      'files' => [{ 'url' => "https://developer.download.nvidia.com/#{file}", 'path' => "dependencies/#{dependency}/#{file}",
+      'files' => [{ 'vendor_url' => "https://developer.download.nvidia.com/#{file}", 'pcluster_s3_path' => "dependencies/#{dependency}/#{file}",
                     'sha256' => 'abc' }],
     }
   end

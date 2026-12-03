@@ -367,17 +367,15 @@ def test_versions_details_without_nvidia_and_unrecorded_versions(monkeypatch):
 
 
 def test_critical_software_reads_dependencies_yaml_versions(monkeypatch):
-    """Cookbooks 3.17.0+ record the expected versions under cluster.dependencies (dependencies.yaml)."""
+    """Cookbooks 3.17.0+ record the expected versions in the dependencies.yaml entries (cluster.<dependency>)."""
     attributes = {
         "cluster": {
             "nvidia": {"enabled": "yes"},
-            "dependencies": {
-                "slurm": {"version": "25-11-8-1"},
-                "efa": {"version": "1.49.0"},
-                "nvidia_driver": {"version": "595.71.05"},
-                "cuda": {"version": "13.2.2"},
-                "gdrcopy": {"version": "2.6"},
-            },
+            "slurm": {"version": "25-11-8-1"},
+            "efa": {"version": "1.49.0"},
+            "nvidia_driver": {"version": "595.71.05"},
+            "cuda": {"version": "13.2.2"},
+            "gdrcopy": {"version": "2.6"},
         }
     }
     _patch(monkeypatch, attributes=attributes)

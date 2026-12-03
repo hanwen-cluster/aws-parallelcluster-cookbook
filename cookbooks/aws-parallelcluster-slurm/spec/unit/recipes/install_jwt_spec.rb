@@ -31,10 +31,10 @@ describe 'aws-parallelcluster-slurm::install_jwt' do
 
               node.override['cluster']['artifacts_s3_url'] = cluster_artifacts_s3_url
               node.override['cluster']['sources_dir'] = cluster_sources_dir
-              node.override['cluster']['dependencies']['libjwt'] = {
+              node.override['cluster']['jwt'] = {
                 'version' => jwt_version,
-                'files' => [{ 'url' => "https://github.com/benmcollins/libjwt/archive/refs/tags/v#{jwt_version}.tar.gz",
-                              'path' => "dependencies/jwt/v#{jwt_version}.tar.gz", 'sha256' => jwt_checksum }],
+                'files' => [{ 'vendor_url' => "https://github.com/benmcollins/libjwt/archive/refs/tags/v#{jwt_version}.tar.gz",
+                              'pcluster_s3_path' => "dependencies/jwt/v#{jwt_version}.tar.gz", 'sha256' => jwt_checksum }],
               }
             end
             allow_any_instance_of(Object).to receive(:nvidia_enabled?).and_return(true)
@@ -42,7 +42,7 @@ describe 'aws-parallelcluster-slurm::install_jwt' do
           end
 
           it 'downloads libjwt from dependencies.yaml' do
-            is_expected.to download_dependency_download('libjwt').with(
+            is_expected.to download_dependency_download('jwt').with(
               destination: "#{cluster_sources_dir}/libjwt-#{jwt_version}.tar.gz"
             )
           end

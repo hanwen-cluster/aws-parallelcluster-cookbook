@@ -17,10 +17,11 @@ require 'uri'
 require 'yaml'
 
 # Third-party dependencies come from files/dependencies.yaml: what to install (versions, files, checksums).
-# The cookbook only knows how to install them. The yaml is loaded as default attributes under
-# node['cluster']['dependencies'], so DevSettings ExtraChefAttributes can replace an entry, e.g.
-#   {"cluster": {"dependencies": {"efa": {"version": "1.52.0",
-#     "files": [{"url": "https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz", "sha256": "..."}]}}}}
+# The cookbook only knows how to install them. Each entry is loaded as default attributes under
+# node['cluster'][<name>], so DevSettings ExtraChefAttributes can replace it, e.g.
+#   {"cluster": {"efa": {"version": "1.52.0",
+#     "files": [{"download_url": "https://my-host/aws-efa-installer-1.52.0.tar.gz", "sha256": "..."}]}}}
+# An override gives the version and every file the node installs (a files list replaces the yaml one).
 module ParallelClusterDependencies
   YAML_PATH = ::File.expand_path('../files/dependencies.yaml', __dir__)
 
@@ -40,25 +41,35 @@ module ParallelClusterDependencies
     end
   end
 
-  # The one file record of a dependency that matches this OS, arch and component.
-  # A selector missing from a record matches every value.
-  def self.select_file(name, entry, os_id, arch, component = nil)
+  # The files of a dependency this OS and arch install. A selector (os, arch) missing from a record matches every value.
+  def self.select_files(name, entry, os_id, arch)
     raise "Dependency #{name} is not in dependencies.yaml" if entry.nil?
-    matches = (entry['files'] || []).select do |record|
-      (record['os'].nil? || record['os'].include?(os_id)) &&
-        (record['arch'].nil? || record['arch'] == arch) &&
-        record['component'] == component
+    files = (entry['files'] || []).select do |record|
+      (record['os'].nil? || record['os'].include?(os_id)) && (record['arch'].nil? || record['arch'] == arch)
     end
-    unless matches.size == 1
-      raise "Dependency #{name} #{entry['version']}: expected one file for os=#{os_id} arch=#{arch} " \
-            "component=#{component.inspect}, found #{matches.size}"
-    end
-    matches.first
+    raise "Dependency #{name} #{entry['version']} has no file for os=#{os_id} arch=#{arch}" if files.empty?
+    files
   end
 
-  # Where a node downloads a file from: our mirror when the file has a path, else its upstream URL.
+  # Where a node downloads a file from: download_url when set, else our mirror <artifacts_s3_url>/<pcluster_s3_path>.
   def self.file_url(record, artifacts_s3_url)
-    record['path'] ? "#{artifacts_s3_url}/#{record['path']}" : record['url']
+    return record['download_url'] if record['download_url']
+    return "#{artifacts_s3_url}/#{record['pcluster_s3_path']}" if record['pcluster_s3_path']
+    raise "Dependency file #{record.to_h} has neither download_url nor pcluster_s3_path"
+  end
+
+  def self.file_name(record)
+    ::File.basename(record['download_url'] || record['pcluster_s3_path'])
+  end
+
+  # An override of the version alone would install the yaml's files under another version label.
+  def self.check_override(name, default_entry, entry)
+    return if default_entry.nil? || entry['version'] == default_entry['version']
+    # Dependencies installed from OS or vendor repositories (e.g. efs) have no files: the version is all there is.
+    return if default_entry['files'].to_a.empty?
+    return unless entry['files'].to_a.map(&:to_h) == default_entry['files'].to_a.map(&:to_h)
+    raise "Dependency #{name}: version #{entry['version']} is overridden without its files. " \
+          "Override the files too (download_url and sha256 of each file this node installs)."
   end
 
   # Download s3://bucket/key with the instance's credentials (SigV4), without the AWS CLI:
@@ -135,8 +146,9 @@ end
 # The dependencies.yaml entry of a dependency (named dependency_entry, not dependency, because
 # dependency_download has a `dependency` property that would shadow it inside resource blocks).
 def dependency_entry(name)
-  entry = node['cluster']['dependencies'][name]
-  raise "Dependency #{name} is not in dependencies.yaml" if entry.nil?
+  entry = node['cluster'][name]
+  raise "Dependency #{name} is not in dependencies.yaml" if entry.nil? || entry['version'].nil?
+  ParallelClusterDependencies.check_override(name, node.default['cluster'][name], entry)
   entry
 end
 
@@ -148,16 +160,23 @@ def dependency_os_id
   ParallelClusterDependencies.os_id(node['platform'], node['platform_version'])
 end
 
-def dependency_file(name, component = nil)
-  ParallelClusterDependencies.select_file(name, dependency_entry(name), dependency_os_id, node['kernel']['machine'], component)
+# Every file of a dependency this node installs.
+def dependency_files(name)
+  ParallelClusterDependencies.select_files(name, dependency_entry(name), dependency_os_id, node['kernel']['machine'])
 end
 
-def dependency_file_url(name, component = nil)
-  ParallelClusterDependencies.file_url(dependency_file(name, component), node['cluster']['artifacts_s3_url'])
+# The file of a dependency that installs one file per node.
+def dependency_file(name)
+  files = dependency_files(name)
+  raise "Dependency #{name}: expected one file for this node, found #{files.size}" unless files.size == 1
+  files.first
+end
+
+def dependency_file_url(name)
+  ParallelClusterDependencies.file_url(dependency_file(name), node['cluster']['artifacts_s3_url'])
 end
 
 # File name of a dependency file, e.g. to name the local copy.
-def dependency_file_name(name, component = nil)
-  record = dependency_file(name, component)
-  ::File.basename(record['path'] || record['url'])
+def dependency_file_name(name)
+  ParallelClusterDependencies.file_name(dependency_file(name))
 end

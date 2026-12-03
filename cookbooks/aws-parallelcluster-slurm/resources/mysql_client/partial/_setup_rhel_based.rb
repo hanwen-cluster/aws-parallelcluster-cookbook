@@ -19,11 +19,11 @@ action :setup do
 
   # Download the MySQL community client RPMs listed in dependencies.yaml for this OS and arch,
   # then install them in a single yum transaction so interdependencies resolve.
-  rpm_files = mysql_rpm_components.map do |rpm_component|
-    rpm = "/tmp/#{dependency_file_name('mysql', rpm_component)}"
-    dependency_download "mysql #{rpm_component}" do
+  rpm_files = dependency_files('mysql').map do |record|
+    rpm = "/tmp/#{ParallelClusterDependencies.file_name(record)}"
+    dependency_download "mysql #{::File.basename(rpm)}" do
       dependency 'mysql'
-      component rpm_component
+      file_record record
       destination rpm
     end
     rpm
@@ -37,12 +37,5 @@ action :setup do
         set -e
         yum install -y #{rpm_files.join(' ')}
     MYSQL
-  end
-end
-
-action_class do
-  # MySQL community client RPMs the cookbook installs.
-  def mysql_rpm_components
-    %w(common client-plugins libs devel)
   end
 end

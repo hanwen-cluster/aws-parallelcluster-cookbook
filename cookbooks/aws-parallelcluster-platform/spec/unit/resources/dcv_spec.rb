@@ -98,34 +98,35 @@ describe 'dcv:packages' do
   for_all_oses do |platform, version|
     context "on #{platform}#{version}" do
       cached(:dcv_version) { 'dcv_version-patch' }
-      cached(:dcv_server_version) { 'dcv_server_version' }
-      cached(:dcv_webviewer_version) { 'dcv_webviewer_version' }
-      cached(:dcv_gl_version) { 'dcv_gl_version' }
-      cached(:xdcv_version) { 'xdcv_version' }
       cached(:dcv_url_arch) { 'url_arch' }
-      cached(:dcv_pkg_arch) { 'pkg_arch' }
       cached(:base_os) { 'base_os' }
+      cached(:tarball_platform) do
+        if platform == 'ubuntu'
+          base_os
+        elsif platform == 'amazon'
+          'amzn2023'
+        else
+          "el#{version}"
+        end
+      end
+      cached(:dcv_package) { "nice-dcv-#{dcv_version}-#{tarball_platform}-#{dcv_url_arch}" }
+      cached(:ext) { platform == 'ubuntu' ? '_2026.0.1-1_amd64.base_os.deb' : '-2026.0.1-1.el9.x86_64.rpm' }
+      # The extracted tarball holds one build of each package, plus packages the cookbook doesn't install.
+      cached(:tarball_files) do
+        %w(nice-dcv-server nice-xdcv nice-dcv-web-viewer nice-dcv-gl nice-dcv-gltest nice-dcv-simple-external-authenticator)
+          .map { |name| "#{name}#{ext}" }
+      end
 
       cached(:chef_run) do
         allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
         stubs_for_resource('dcv') do |res|
           allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
-          allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
         end
         runner(platform: platform, version: version, step_into: ['dcv']) do |node|
-          tarball_platform = if platform == 'ubuntu'
-                               base_os
-                             elsif platform == 'amazon'
-                               'amzn2023'
-                             else
-                               "el#{version}"
-                             end
-          node.override['cluster']['dependencies']['dcv'] = {
+          node.override['cluster']['dcv'] = {
             'version' => dcv_version,
-            'subversions' => { 'server' => dcv_server_version, 'xdcv' => xdcv_version,
-                               'web_viewer' => dcv_webviewer_version, 'gl' => dcv_gl_version },
-            'files' => [{ 'url' => "https://d1uj6qtbmh3dt5.cloudfront.net/nice-dcv-#{dcv_version}-#{tarball_platform}-#{dcv_url_arch}.tgz",
-                          'path' => "dependencies/dcv/nice-dcv-#{dcv_version}-#{tarball_platform}-#{dcv_url_arch}.tgz", 'sha256' => 'abc' }],
+            'files' => [{ 'vendor_url' => "https://d1uj6qtbmh3dt5.cloudfront.net/#{dcv_package}.tgz",
+                          'pcluster_s3_path' => "dependencies/dcv/#{dcv_package}.tgz", 'sha256' => 'abc' }],
           }
           node.override['cluster']['base_os'] = base_os
         end
@@ -135,29 +136,24 @@ describe 'dcv:packages' do
         chef_run.find_resource('dcv', 'nothing')
       end
 
-      it 'sets dcv packages' do
-        if platform == 'ubuntu'
-          expect(resource.dcv_package).to eq("nice-dcv-#{dcv_version}-#{base_os}-#{dcv_url_arch}")
-          expect(resource.dcv_server).to eq("nice-dcv-server_#{dcv_server_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-          expect(resource.xdcv).to eq("nice-xdcv_#{xdcv_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-          expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer_#{dcv_webviewer_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-          expect(resource.dcv_gl).to eq("/nice-dcv-gl_#{dcv_gl_version}_#{dcv_pkg_arch}.#{base_os}.deb")
-        elsif "#{platform}#{version}" == "amazon2023"
-          dcv_platform_version_pkg = "amzn2023"
-          expect(resource.dcv_package).to eq("nice-dcv-#{dcv_version}-#{dcv_platform_version_pkg}-#{dcv_url_arch}")
-          expect(resource.dcv_server).to eq("nice-dcv-server-#{dcv_server_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-          expect(resource.xdcv).to eq("nice-xdcv-#{xdcv_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer-#{dcv_webviewer_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_gl).to eq("nice-dcv-gl-#{dcv_gl_version}.#{dcv_platform_version_pkg}.#{dcv_url_arch}.rpm")
-        else
-          dcv_platform_version = version.to_i
-          dcv_platform_version_pkg = "el" + version
-          expect(resource.dcv_package).to eq("nice-dcv-#{dcv_version}-#{dcv_platform_version_pkg}-#{dcv_url_arch}")
-          expect(resource.dcv_server).to eq("nice-dcv-server-#{dcv_server_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
-          expect(resource.xdcv).to eq("nice-xdcv-#{xdcv_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer-#{dcv_webviewer_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
-          expect(resource.dcv_gl).to eq("nice-dcv-gl-#{dcv_gl_version}.el#{dcv_platform_version}.#{dcv_url_arch}.rpm")
+      before do
+        dir = "#{chef_run.node['cluster']['sources_dir']}/#{dcv_package}"
+        allow(::Dir).to receive(:glob).and_call_original
+        allow(::Dir).to receive(:glob).with(start_with("#{dir}/")) do |pattern|
+          tarball_files.map { |f| "#{dir}/#{f}" }.select { |f| ::File.fnmatch(pattern, f) }
         end
+      end
+
+      it 'names the tarball directory after the yaml file' do
+        expect(resource.dcv_package).to eq(dcv_package)
+      end
+
+      it 'finds the packages of the extracted tarball by name' do
+        expect(resource.dcv_server).to eq("nice-dcv-server#{ext}")
+        expect(resource.xdcv).to eq("nice-xdcv#{ext}")
+        expect(resource.dcv_web_viewer).to eq("nice-dcv-web-viewer#{ext}")
+        # nice-dcv-gltest must not match
+        expect(resource.dcv_gl).to eq("nice-dcv-gl#{ext}")
       end
     end
   end
@@ -234,9 +230,9 @@ describe 'dcv:dcv_tarball' do
         allow_any_instance_of(Object).to receive(:arm_instance?).and_return(false)
         runner(platform: platform, version: version, step_into: ['dcv']) do |node|
           node.override['cluster']['sources_dir'] = sources_dir
-          node.override['cluster']['dependencies']['dcv'] = {
+          node.override['cluster']['dcv'] = {
             'version' => dcv_version,
-            'files' => [{ 'url' => 'https://d1uj6qtbmh3dt5.cloudfront.net/nice-dcv-x.tgz', 'path' => 'dependencies/dcv/nice-dcv-x.tgz', 'sha256' => 'abc' }],
+            'files' => [{ 'vendor_url' => 'https://d1uj6qtbmh3dt5.cloudfront.net/nice-dcv-x.tgz', 'pcluster_s3_path' => 'dependencies/dcv/nice-dcv-x.tgz', 'sha256' => 'abc' }],
           }
         end
       end
@@ -310,6 +306,7 @@ describe 'dcv:setup' do
       cached(:dcv_server)  { 'dcv_server' }
       cached(:xdcv) { 'xdcv' }
       cached(:dcv_web_viewer) { 'dcv_web_viewer' }
+      cached(:dcv_gl) { 'dcv_gl' }
       cached(:dcv_url) { 's3://dcv_url' }
       cached(:dcvauth_virtualenv) { 'dcvauth_virtualenv' }
       cached(:dcvauth_virtualenv_path) { 'dcvauth_virtualenv_path' }
@@ -338,6 +335,7 @@ describe 'dcv:setup' do
           allow(res).to receive(:dcv_server).and_return(dcv_server)
           allow(res).to receive(:xdcv).and_return(xdcv)
           allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+          allow(res).to receive(:dcv_gl).and_return(dcv_gl)
           allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
           allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
           allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -369,6 +367,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -553,6 +552,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -595,6 +595,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -629,6 +630,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -662,6 +664,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -692,6 +695,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)
@@ -720,6 +724,7 @@ describe 'dcv:setup' do
             allow(res).to receive(:dcv_server).and_return(dcv_server)
             allow(res).to receive(:xdcv).and_return(xdcv)
             allow(res).to receive(:dcv_web_viewer).and_return(dcv_web_viewer)
+            allow(res).to receive(:dcv_gl).and_return(dcv_gl)
             allow(res).to receive(:dcv_url_arch).and_return(dcv_url_arch)
             allow(res).to receive(:dcv_pkg_arch).and_return(dcv_pkg_arch)
             allow(res).to receive(:dcv_url).and_return(dcv_url)

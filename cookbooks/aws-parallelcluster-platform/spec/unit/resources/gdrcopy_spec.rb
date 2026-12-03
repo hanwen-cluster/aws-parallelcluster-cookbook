@@ -133,7 +133,7 @@ describe 'gdrcopy:gdrcopy_version' do
       end
 
       it 'returns the expected gdrcopy version from dependencies.yaml' do
-        expected_gdrcopy_version = chef_run.node['cluster']['dependencies']['gdrcopy']['version']
+        expected_gdrcopy_version = chef_run.node['cluster']['gdrcopy']['version']
         expect(resource.gdrcopy_version).to eq(expected_gdrcopy_version)
       end
     end
@@ -205,7 +205,7 @@ describe 'gdrcopy:setup' do
         ConvergeGdrcopy.setup(runner)
       end
       cached(:node) { chef_run.node }
-      cached(:gdrcopy_version) { node['cluster']['dependencies']['gdrcopy']['version'] }
+      cached(:gdrcopy_version) { node['cluster']['gdrcopy']['version'] }
       cached(:gdrcopy_tarball) { "#{sources_dir}/gdrcopy-#{gdrcopy_version}.tar.gz" }
       cached(:gdrcopy_dependencies) do
         case platform

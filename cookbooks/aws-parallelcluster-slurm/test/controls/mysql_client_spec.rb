@@ -28,7 +28,7 @@ control 'tag:install_mysql_client_installed' do
   mysql_packages.each do |pkg|
     describe package(pkg) do
       it { should be_installed }
-      its('version') { should match /^#{node['cluster']['dependencies']['mysql']['version']}-/ } unless ubuntu
+      its('version') { should match /^#{node['cluster']['mysql']['version']}-/ } unless ubuntu
     end
   end
 end
@@ -44,7 +44,7 @@ control 'tag:install_mysql_client_source_code_created' do
     its('content') do
       should eq %(You can get MySQL source code here:
 
-#{node['cluster']['artifacts_s3_url']}/#{node['cluster']['dependencies']['mysql']['files'].find { |f| f['component'] == 'source' }['path']}
+#{node['cluster']['artifacts_s3_url']}/#{node['cluster']['mysql_source']['files'].first['pcluster_s3_path']}
 )
     end
   end

@@ -328,9 +328,13 @@ def dcv_package
   dependency_file_name('dcv').sub(/\.tgz$/, '')
 end
 
-# Version of a package inside the DCV tarball (server, xdcv, gl, web_viewer), from dependencies.yaml.
-def dcv_subversion(package)
-  dependency_entry('dcv')['subversions'][package]
+# A package of the extracted DCV tarball, e.g. nice-dcv-server-2026.0.25174-1.el9.x86_64.rpm. The tarball holds one
+# build of each package, so the name is found by its prefix (followed by - or _ and the version, which keeps
+# nice-dcv-gl from matching nice-dcv-gltest).
+def dcv_package_file(prefix)
+  matches = ::Dir.glob("#{node['cluster']['sources_dir']}/#{dcv_package}/#{prefix}[-_][0-9]*").map { |f| ::File.basename(f) }
+  raise "No #{prefix} package in #{dcv_package}" if matches.empty?
+  matches.first
 end
 
 def dcvauth_virtualenv

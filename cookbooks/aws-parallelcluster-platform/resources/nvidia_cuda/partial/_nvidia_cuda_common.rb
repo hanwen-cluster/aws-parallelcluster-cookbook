@@ -53,9 +53,7 @@ action :setup do
   end
 
   # Download and unpack the CUDA samples.
-  dependency_download 'cuda samples' do
-    dependency 'cuda'
-    component 'samples'
+  dependency_download 'cuda_samples' do
     destination cuda_samples_archive
     not_if { ::File.exist?(cuda_samples_dir) }
   end

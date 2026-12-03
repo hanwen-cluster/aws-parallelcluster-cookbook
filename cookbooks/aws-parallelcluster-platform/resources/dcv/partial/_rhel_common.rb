@@ -22,19 +22,19 @@ def el_string
 end
 
 def dcv_server
-  "nice-dcv-server-#{dcv_subversion('server')}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-dcv-server')
 end
 
 def xdcv
-  "nice-xdcv-#{dcv_subversion('xdcv')}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-xdcv')
 end
 
 def dcv_web_viewer
-  "nice-dcv-web-viewer-#{dcv_subversion('web_viewer')}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-dcv-web-viewer')
 end
 
 def dcv_gl
-  "nice-dcv-gl-#{dcv_subversion('gl')}.#{el_string}.#{dcv_url_arch}.rpm"
+  dcv_package_file('nice-dcv-gl')
 end
 
 action_class do

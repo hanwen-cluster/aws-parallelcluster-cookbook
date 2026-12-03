@@ -9,7 +9,7 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
       cached(:python_version) { "#{node['cluster']['python-version']}" }
       cached(:dependecy_package_name_suffix) { "pypi-cfn-dependencies-#{node['cluster']['python-major-minor-version']}-#{arch}" }
       cached(:dependecy_folder_name) { dependecy_package_name_suffix }
-      cached(:cfnbootstrap_package) { "aws-cfn-bootstrap-py3-#{node['cluster']['dependencies']['cfn_bootstrap']['version']}.tar.gz" }
+      cached(:cfnbootstrap_package) { "aws-cfn-bootstrap-py3-#{node['cluster']['cfn_bootstrap']['version']}.tar.gz" }
       cached(:system_pyenv_root) { 'system_pyenv_root' }
       cached(:virtualenv_path) { "system_pyenv_root/versions/#{python_version}/envs/cfn_bootstrap_virtualenv" }
       cached(:timeout) { 1800 }

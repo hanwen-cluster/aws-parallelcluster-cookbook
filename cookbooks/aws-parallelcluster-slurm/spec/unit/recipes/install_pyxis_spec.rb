@@ -37,10 +37,10 @@ describe 'aws-parallelcluster-slurm::install_pyxis' do
               node.override['cluster']['examples_dir'] = cluster_examples_dir
               node.override['cluster']['slurm']['install_dir'] = slurm_install_dir
               node.override['cluster']['exec_tmp_dir'] = cluster_exec_tmp_dir
-              node.override['cluster']['dependencies']['pyxis'] = {
+              node.override['cluster']['pyxis'] = {
                 'version' => pyxis_version,
-                'files' => [{ 'url' => "https://github.com/NVIDIA/pyxis/archive/refs/tags/v#{pyxis_version}.tar.gz",
-                              'path' => "dependencies/pyxis/v#{pyxis_version}.tar.gz", 'sha256' => 'abc' }],
+                'files' => [{ 'vendor_url' => "https://github.com/NVIDIA/pyxis/archive/refs/tags/v#{pyxis_version}.tar.gz",
+                              'pcluster_s3_path' => "dependencies/pyxis/v#{pyxis_version}.tar.gz", 'sha256' => 'abc' }],
               }
               node.override['cluster']['pyxis']['runtime_path'] = pyxis_runtime_dir
             end

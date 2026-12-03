@@ -43,7 +43,7 @@ describe 'nvidia_driver:nvidia_driver_version' do
     end
 
     it 'defaults to the dependencies.yaml nvidia driver version' do
-      expect(resource.nvidia_driver_version).to eq(chef_run.node['cluster']['dependencies']['nvidia_driver']['version'])
+      expect(resource.nvidia_driver_version).to eq(chef_run.node['cluster']['nvidia_driver']['version'])
     end
   end
 end

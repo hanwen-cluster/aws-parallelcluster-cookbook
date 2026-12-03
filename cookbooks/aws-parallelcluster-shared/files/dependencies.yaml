@@ -5,8 +5,9 @@
 # Edit `track` by hand to move a dependency to another major/minor line; the
 # pipeline fills in versions, files and checksums.
 #
-# Each file is downloaded from `<artifacts_s3_url>/<path>` (our S3 mirror), or from
-# `url` when it has no `path`. Every download is checked against `sha256`.
+# Nodes download each file from `download_url` when set, else from
+# `<artifacts_s3_url>/<pcluster_s3_path>` (the ParallelCluster buckets); `vendor_url` is where the
+# pipeline gets new files. Every download is checked against `sha256`.
 schema_version: 1
 dependencies:
   armpl:
@@ -17,14 +18,14 @@ dependencies:
     files:
     - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
       arch: aarch64
-      url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.07/arm-performance-libraries_26.07_rpm_gcc.tar
-      path: armpl/arm-performance-libraries_26.07_rpm_gcc.tar
+      vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.07/arm-performance-libraries_26.07_rpm_gcc.tar
+      pcluster_s3_path: armpl/arm-performance-libraries_26.07_rpm_gcc.tar
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.07/arm-performance-libraries_26.07_deb_gcc.tar
-      path: armpl/arm-performance-libraries_26.07_deb_gcc.tar
+      vendor_url: https://developer.arm.com/-/cdn-downloads/permalink/Arm-Performance-Libraries/Version_26.07/arm-performance-libraries_26.07_deb_gcc.tar
+      pcluster_s3_path: armpl/arm-performance-libraries_26.07_deb_gcc.tar
       sha256: null
       crc64nvme: null
   cfn_bootstrap:
@@ -33,7 +34,8 @@ dependencies:
     license: Apache-2.0
     verify: none
     files:
-    - url: https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-py3-2.0-42.tar.gz
+    - vendor_url: https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-py3-2.0-42.tar.gz
+      download_url: https://s3.amazonaws.com/cloudformation-examples/aws-cfn-bootstrap-py3-2.0-42.tar.gz
       sha256: null
       crc64nvme: null
   cinc:
@@ -50,76 +52,80 @@ dependencies:
     files:
     - os: [amzn2023]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
-      path: dependencies/cuda/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
+      pcluster_s3_path: dependencies/cuda/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
-      path: dependencies/cuda/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
+      pcluster_s3_path: dependencies/cuda/cuda-repo-amzn2023-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
-      path: dependencies/cuda/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
+      pcluster_s3_path: dependencies/cuda/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
-      path: dependencies/cuda/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
+      pcluster_s3_path: dependencies/cuda/cuda-repo-rhel8-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
-      path: dependencies/cuda/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
+      pcluster_s3_path: dependencies/cuda/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
-      path: dependencies/cuda/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
+      pcluster_s3_path: dependencies/cuda/cuda-repo-rhel9-13-2-local-13.2.2_595.71.05-1.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_amd64.deb
-      path: dependencies/cuda/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_amd64.deb
+      pcluster_s3_path: dependencies/cuda/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_amd64.deb
       verify: sha_file
       checksum_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/docs/sidebar/md5sum.txt
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_arm64.deb
-      path: dependencies/cuda/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_arm64.deb
+      pcluster_s3_path: dependencies/cuda/cuda-repo-ubuntu2204-13-2-local_13.2.2-595.71.05-1_arm64.deb
       verify: sha_file
       checksum_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/docs/sidebar/md5sum.txt
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_amd64.deb
-      path: dependencies/cuda/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_amd64.deb
+      pcluster_s3_path: dependencies/cuda/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_amd64.deb
       verify: sha_file
       checksum_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/docs/sidebar/md5sum.txt
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_arm64.deb
-      path: dependencies/cuda/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/local_installers/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_arm64.deb
+      pcluster_s3_path: dependencies/cuda/cuda-repo-ubuntu2404-13-2-local_13.2.2-595.71.05-1_arm64.deb
       verify: sha_file
       checksum_url: https://developer.download.nvidia.com/compute/cuda/13.2.2/docs/sidebar/md5sum.txt
       sha256: null
       crc64nvme: null
-    - component: samples
-      url: https://github.com/NVIDIA/cuda-samples/archive/refs/tags/v13.2.tar.gz
-      path: dependencies/cuda/samples/v13.2.tar.gz
-      verify: none
+  cuda_samples:
+    track: latest
+    version: "13.2"
+    license: BSD-3-Clause
+    verify: none
+    files:
+    - vendor_url: https://github.com/NVIDIA/cuda-samples/archive/refs/tags/v13.2.tar.gz
+      pcluster_s3_path: dependencies/cuda/samples/v13.2.tar.gz
       sha256: null
       crc64nvme: null
   dcgm:
@@ -130,142 +136,122 @@ dependencies:
     files:
     - os: [amzn2023]
       arch: x86_64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
-      path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: aarch64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
-      path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
-      path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
-      path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: x86_64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
-      path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.8.0-2.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: aarch64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
-      path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-core-4.8.0-2.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: x86_64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: aarch64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: x86_64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.8.0-2_amd64.deb
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: aarch64
-      component: core
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-core_4.8.0-2_arm64.deb
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: x86_64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
-      path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/x86_64/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: aarch64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
-      path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/amzn2023/sbsa/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/amzn2023/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
-      path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
-      path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel8/sbsa/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel8/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: x86_64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
-      path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/x86_64/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.8.0-2.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: aarch64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
-      path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/rhel9/sbsa/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_dcgm/rhel9/datacenter-gpu-manager-4-cuda13-4.8.0-2.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: x86_64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: aarch64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/sbsa/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2204/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: x86_64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.8.0-2_amd64.deb
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: aarch64
-      component: cuda
-      url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
-      path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/sbsa/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_dcgm/ubuntu2404/datacenter-gpu-manager-4-cuda13_4.8.0-2_arm64.deb
       sha256: null
       crc64nvme: null
   dcv:
@@ -273,93 +259,88 @@ dependencies:
     version: "2026.0-25174"
     license: LicenseRef-AWS-DCV-EULA
     verify: sha_file
-    subversions:
-      server: "2026.0.25174-1"
-      xdcv: "2026.0.715-1"
-      gl: "2026.0.1124-1"
-      web_viewer: "2026.0.25174-1"
     files:
     - os: [rhel8, rocky8]
       arch: x86_64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-x86_64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-el8-x86_64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el8-x86_64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-x86_64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-aarch64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-el8-aarch64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el8-aarch64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el8-aarch64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: x86_64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-x86_64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-el9-x86_64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el9-x86_64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-x86_64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: aarch64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-aarch64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-el9-aarch64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-el9-aarch64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-el9-aarch64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: x86_64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-x86_64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: aarch64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-amzn2023-aarch64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: x86_64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-x86_64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: aarch64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2204-aarch64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: x86_64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-x86_64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: aarch64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2404-aarch64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [ubuntu2604]
       arch: x86_64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-x86_64.tgz.sha256sum
       sha256: null
       crc64nvme: null
     - os: [ubuntu2604]
       arch: aarch64
-      url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz
-      path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz
+      vendor_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz
+      pcluster_s3_path: dependencies/dcv/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz
       checksum_url: https://d1uj6qtbmh3dt5.cloudfront.net/2026.0/Servers/nice-dcv-2026.0-25174-ubuntu2604-aarch64.tgz.sha256sum
       sha256: null
       crc64nvme: null
@@ -369,11 +350,12 @@ dependencies:
     license: LicenseRef-AWS-EFA-Installer
     verify: gpg
     files:
-    - url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
+    - vendor_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
+      download_url: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz
       signature: https://efa-installer.amazonaws.com/aws-efa-installer-1.52.0.tar.gz.sig
       sha256: null
       crc64nvme: null
-  efs_utils:
+  efs:
     track: "3.x"
     version: "3.4.0"
     license: MIT
@@ -387,58 +369,50 @@ dependencies:
     files:
     - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
       arch: x86_64
-      component: enroot
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot-4.2.1-1.el8.x86_64.rpm
-      path: dependencies/enroot/enroot-4.2.1-1.el8.x86_64.rpm
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot-4.2.1-1.el8.x86_64.rpm
+      pcluster_s3_path: dependencies/enroot/enroot-4.2.1-1.el8.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204, ubuntu2404, ubuntu2604]
       arch: x86_64
-      component: enroot
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot_4.2.1-1_amd64.deb
-      path: dependencies/enroot/enroot_4.2.1-1_amd64.deb
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot_4.2.1-1_amd64.deb
+      pcluster_s3_path: dependencies/enroot/enroot_4.2.1-1_amd64.deb
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
       arch: x86_64
-      component: caps
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps-4.2.1-1.el8.x86_64.rpm
-      path: dependencies/enroot/enroot-caps-4.2.1-1.el8.x86_64.rpm
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps-4.2.1-1.el8.x86_64.rpm
+      pcluster_s3_path: dependencies/enroot/enroot-caps-4.2.1-1.el8.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204, ubuntu2404, ubuntu2604]
       arch: x86_64
-      component: caps
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps_4.2.1-1_amd64.deb
-      path: dependencies/enroot/enroot-caps_4.2.1-1_amd64.deb
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps_4.2.1-1_amd64.deb
+      pcluster_s3_path: dependencies/enroot/enroot-caps_4.2.1-1_amd64.deb
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
       arch: aarch64
-      component: enroot
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot-4.2.1-1.el8.aarch64.rpm
-      path: dependencies/enroot/enroot-4.2.1-1.el8.aarch64.rpm
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot-4.2.1-1.el8.aarch64.rpm
+      pcluster_s3_path: dependencies/enroot/enroot-4.2.1-1.el8.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: enroot
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot_4.2.1-1_arm64.deb
-      path: dependencies/enroot/enroot_4.2.1-1_arm64.deb
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot_4.2.1-1_arm64.deb
+      pcluster_s3_path: dependencies/enroot/enroot_4.2.1-1_arm64.deb
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel8, rocky8, rhel9, rocky9]
       arch: aarch64
-      component: caps
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps-4.2.1-1.el8.aarch64.rpm
-      path: dependencies/enroot/enroot-caps-4.2.1-1.el8.aarch64.rpm
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps-4.2.1-1.el8.aarch64.rpm
+      pcluster_s3_path: dependencies/enroot/enroot-caps-4.2.1-1.el8.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: caps
-      url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps_4.2.1-1_arm64.deb
-      path: dependencies/enroot/enroot-caps_4.2.1-1_arm64.deb
+      vendor_url: https://github.com/NVIDIA/enroot/releases/download/v4.2.1/enroot+caps_4.2.1-1_arm64.deb
+      pcluster_s3_path: dependencies/enroot/enroot-caps_4.2.1-1_arm64.deb
       sha256: null
       crc64nvme: null
   gcc11:
@@ -449,42 +423,39 @@ dependencies:
     files:
     - os: [amzn2023, rhel9, rocky9, ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: source
-      url: https://ftp.gnu.org/gnu/gcc/gcc-11.3.0/gcc-11.3.0.tar.gz
-      path: dependencies/gcc/gcc-11.3.0.tar.gz
+      vendor_url: https://ftp.gnu.org/gnu/gcc/gcc-11.3.0/gcc-11.3.0.tar.gz
+      pcluster_s3_path: dependencies/gcc/gcc-11.3.0.tar.gz
       signature: https://ftp.gnu.org/gnu/gcc/gcc-11.3.0/gcc-11.3.0.tar.gz.sig
       sha256: null
       crc64nvme: null
+  gcc11_prerequisites:
+    track: latest
+    version: "11.3.0"
+    license: LGPL-3.0-or-later
+    verify: none
+    files:
     - os: [amzn2023, rhel9, rocky9, ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: gmp
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.1.0.tar.bz2
-      path: dependencies/gcc/prerequisites/gmp-6.1.0.tar.bz2
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.1.0.tar.bz2
+      pcluster_s3_path: dependencies/gcc/prerequisites/gmp-6.1.0.tar.bz2
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9, ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: mpfr
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-3.1.6.tar.bz2
-      path: dependencies/gcc/prerequisites/mpfr-3.1.6.tar.bz2
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-3.1.6.tar.bz2
+      pcluster_s3_path: dependencies/gcc/prerequisites/mpfr-3.1.6.tar.bz2
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9, ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: mpc
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.0.3.tar.gz
-      path: dependencies/gcc/prerequisites/mpc-1.0.3.tar.gz
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.0.3.tar.gz
+      pcluster_s3_path: dependencies/gcc/prerequisites/mpc-1.0.3.tar.gz
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9, ubuntu2204, ubuntu2404, ubuntu2604]
       arch: aarch64
-      component: isl
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.18.tar.bz2
-      path: dependencies/gcc/prerequisites/isl-0.18.tar.bz2
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.18.tar.bz2
+      pcluster_s3_path: dependencies/gcc/prerequisites/isl-0.18.tar.bz2
       sha256: null
       crc64nvme: null
   gcc9:
@@ -495,42 +466,39 @@ dependencies:
     files:
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: source
-      url: https://ftp.gnu.org/gnu/gcc/gcc-9.3.0/gcc-9.3.0.tar.gz
-      path: dependencies/gcc/gcc-9.3.0.tar.gz
+      vendor_url: https://ftp.gnu.org/gnu/gcc/gcc-9.3.0/gcc-9.3.0.tar.gz
+      pcluster_s3_path: dependencies/gcc/gcc-9.3.0.tar.gz
       signature: https://ftp.gnu.org/gnu/gcc/gcc-9.3.0/gcc-9.3.0.tar.gz.sig
       sha256: null
       crc64nvme: null
+  gcc9_prerequisites:
+    track: latest
+    version: "9.3.0"
+    license: LGPL-3.0-or-later
+    verify: none
+    files:
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: gmp
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.1.0.tar.bz2
-      path: dependencies/gcc/prerequisites/gmp-6.1.0.tar.bz2
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/gmp-6.1.0.tar.bz2
+      pcluster_s3_path: dependencies/gcc/prerequisites/gmp-6.1.0.tar.bz2
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: mpfr
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-3.1.4.tar.bz2
-      path: dependencies/gcc/prerequisites/mpfr-3.1.4.tar.bz2
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/mpfr-3.1.4.tar.bz2
+      pcluster_s3_path: dependencies/gcc/prerequisites/mpfr-3.1.4.tar.bz2
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: mpc
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.0.3.tar.gz
-      path: dependencies/gcc/prerequisites/mpc-1.0.3.tar.gz
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/mpc-1.0.3.tar.gz
+      pcluster_s3_path: dependencies/gcc/prerequisites/mpc-1.0.3.tar.gz
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: isl
-      url: https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.18.tar.bz2
-      path: dependencies/gcc/prerequisites/isl-0.18.tar.bz2
-      verify: none
+      vendor_url: https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.18.tar.bz2
+      pcluster_s3_path: dependencies/gcc/prerequisites/isl-0.18.tar.bz2
       sha256: null
       crc64nvme: null
   gdrcopy:
@@ -539,8 +507,8 @@ dependencies:
     license: MIT
     verify: none
     files:
-    - url: https://github.com/NVIDIA/gdrcopy/archive/refs/tags/v2.7.tar.gz
-      path: dependencies/gdr_copy/v2.7.tar.gz
+    - vendor_url: https://github.com/NVIDIA/gdrcopy/archive/refs/tags/v2.7.tar.gz
+      pcluster_s3_path: dependencies/gdr_copy/v2.7.tar.gz
       sha256: "806d6d3a3dabb966cb699ca6f9f035ab333a43ac8c24838f8589f0ad6b1ceae9"
       crc64nvme: smN9U57DmC4=
   http_parser:
@@ -550,29 +518,29 @@ dependencies:
     verify: none
     files:
     - os: [amzn2023]
-      url: https://github.com/nodejs/http-parser/archive/refs/tags/v2.9.4.tar.gz
-      path: dependencies/http_parser/v2.9.4.tar.gz
+      vendor_url: https://github.com/nodejs/http-parser/archive/refs/tags/v2.9.4.tar.gz
+      pcluster_s3_path: dependencies/http_parser/v2.9.4.tar.gz
       sha256: "467b9e30fd0979ee301065e70f637d525c28193449e1b13fbcb1b1fab3ad224f"
       crc64nvme: w+dOxIePdJ8=
-  intel_mpi:
+  intelmpi:
     track: latest
     version: "2021.19.2.17"
     license: LicenseRef-Intel-Simplified-Software-License
     verify: none
     files:
     - arch: x86_64
-      url: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/15ffbb84-3a9e-4e7b-8e90-a94e54b6c32b/intel-mpi-2021.19.2.17_offline.sh
-      path: impi/intel-mpi-2021.19.2.17_offline.sh
+      vendor_url: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/15ffbb84-3a9e-4e7b-8e90-a94e54b6c32b/intel-mpi-2021.19.2.17_offline.sh
+      pcluster_s3_path: impi/intel-mpi-2021.19.2.17_offline.sh
       sha256: null
       crc64nvme: null
-  libjwt:
+  jwt:
     track: "1.x"
     version: "1.18.4"
     license: MPL-2.0
     verify: none
     files:
-    - url: https://github.com/benmcollins/libjwt/archive/refs/tags/v1.18.4.tar.gz
-      path: dependencies/jwt/v1.18.4.tar.gz
+    - vendor_url: https://github.com/benmcollins/libjwt/archive/refs/tags/v1.18.4.tar.gz
+      pcluster_s3_path: dependencies/jwt/v1.18.4.tar.gz
       sha256: "8496257cb39ee7dddfdfc919e7b80a997399b0319f9fdcbefd374b0e4f147159"
       crc64nvme: Sojz0OiHU3A=
   munge:
@@ -581,8 +549,8 @@ dependencies:
     license: GPL-3.0-or-later AND LGPL-3.0-or-later
     verify: gpg
     files:
-    - url: https://github.com/dun/munge/releases/download/munge-0.5.18/munge-0.5.18.tar.xz
-      path: dependencies/munge/munge-0.5.18.tar.xz
+    - vendor_url: https://github.com/dun/munge/releases/download/munge-0.5.18/munge-0.5.18.tar.xz
+      pcluster_s3_path: dependencies/munge/munge-0.5.18.tar.xz
       signature: https://github.com/dun/munge/releases/download/munge-0.5.18/munge-0.5.18.tar.xz.asc
       sha256: null
       crc64nvme: null
@@ -594,120 +562,108 @@ dependencies:
     files:
     - os: [rhel8, rocky8]
       arch: x86_64
-      component: common
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-common-8.4.13-1.el8.x86_64.rpm
-      path: mysql/el/8/x86_64/mysql-community-common-8.4.13-1.el8.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-common-8.4.13-1.el8.x86_64.rpm
+      pcluster_s3_path: mysql/el/8/x86_64/mysql-community-common-8.4.13-1.el8.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      component: client-plugins
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-client-plugins-8.4.13-1.el8.x86_64.rpm
-      path: mysql/el/8/x86_64/mysql-community-client-plugins-8.4.13-1.el8.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-client-plugins-8.4.13-1.el8.x86_64.rpm
+      pcluster_s3_path: mysql/el/8/x86_64/mysql-community-client-plugins-8.4.13-1.el8.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      component: libs
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-libs-8.4.13-1.el8.x86_64.rpm
-      path: mysql/el/8/x86_64/mysql-community-libs-8.4.13-1.el8.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-libs-8.4.13-1.el8.x86_64.rpm
+      pcluster_s3_path: mysql/el/8/x86_64/mysql-community-libs-8.4.13-1.el8.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      component: devel
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-devel-8.4.13-1.el8.x86_64.rpm
-      path: mysql/el/8/x86_64/mysql-community-devel-8.4.13-1.el8.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/x86_64/mysql-community-devel-8.4.13-1.el8.x86_64.rpm
+      pcluster_s3_path: mysql/el/8/x86_64/mysql-community-devel-8.4.13-1.el8.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: common
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-common-8.4.13-1.el8.aarch64.rpm
-      path: mysql/el/8/aarch64/mysql-community-common-8.4.13-1.el8.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-common-8.4.13-1.el8.aarch64.rpm
+      pcluster_s3_path: mysql/el/8/aarch64/mysql-community-common-8.4.13-1.el8.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: client-plugins
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-client-plugins-8.4.13-1.el8.aarch64.rpm
-      path: mysql/el/8/aarch64/mysql-community-client-plugins-8.4.13-1.el8.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-client-plugins-8.4.13-1.el8.aarch64.rpm
+      pcluster_s3_path: mysql/el/8/aarch64/mysql-community-client-plugins-8.4.13-1.el8.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: libs
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-libs-8.4.13-1.el8.aarch64.rpm
-      path: mysql/el/8/aarch64/mysql-community-libs-8.4.13-1.el8.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-libs-8.4.13-1.el8.aarch64.rpm
+      pcluster_s3_path: mysql/el/8/aarch64/mysql-community-libs-8.4.13-1.el8.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      component: devel
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-devel-8.4.13-1.el8.aarch64.rpm
-      path: mysql/el/8/aarch64/mysql-community-devel-8.4.13-1.el8.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/8/aarch64/mysql-community-devel-8.4.13-1.el8.aarch64.rpm
+      pcluster_s3_path: mysql/el/8/aarch64/mysql-community-devel-8.4.13-1.el8.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: x86_64
-      component: common
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-common-8.4.13-1.el9.x86_64.rpm
-      path: mysql/el/9/x86_64/mysql-community-common-8.4.13-1.el9.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-common-8.4.13-1.el9.x86_64.rpm
+      pcluster_s3_path: mysql/el/9/x86_64/mysql-community-common-8.4.13-1.el9.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: x86_64
-      component: client-plugins
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-client-plugins-8.4.13-1.el9.x86_64.rpm
-      path: mysql/el/9/x86_64/mysql-community-client-plugins-8.4.13-1.el9.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-client-plugins-8.4.13-1.el9.x86_64.rpm
+      pcluster_s3_path: mysql/el/9/x86_64/mysql-community-client-plugins-8.4.13-1.el9.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: x86_64
-      component: libs
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-libs-8.4.13-1.el9.x86_64.rpm
-      path: mysql/el/9/x86_64/mysql-community-libs-8.4.13-1.el9.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-libs-8.4.13-1.el9.x86_64.rpm
+      pcluster_s3_path: mysql/el/9/x86_64/mysql-community-libs-8.4.13-1.el9.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: x86_64
-      component: devel
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-devel-8.4.13-1.el9.x86_64.rpm
-      path: mysql/el/9/x86_64/mysql-community-devel-8.4.13-1.el9.x86_64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/x86_64/mysql-community-devel-8.4.13-1.el9.x86_64.rpm
+      pcluster_s3_path: mysql/el/9/x86_64/mysql-community-devel-8.4.13-1.el9.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: aarch64
-      component: common
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-common-8.4.13-1.el9.aarch64.rpm
-      path: mysql/el/9/aarch64/mysql-community-common-8.4.13-1.el9.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-common-8.4.13-1.el9.aarch64.rpm
+      pcluster_s3_path: mysql/el/9/aarch64/mysql-community-common-8.4.13-1.el9.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: aarch64
-      component: client-plugins
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-client-plugins-8.4.13-1.el9.aarch64.rpm
-      path: mysql/el/9/aarch64/mysql-community-client-plugins-8.4.13-1.el9.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-client-plugins-8.4.13-1.el9.aarch64.rpm
+      pcluster_s3_path: mysql/el/9/aarch64/mysql-community-client-plugins-8.4.13-1.el9.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: aarch64
-      component: libs
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-libs-8.4.13-1.el9.aarch64.rpm
-      path: mysql/el/9/aarch64/mysql-community-libs-8.4.13-1.el9.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-libs-8.4.13-1.el9.aarch64.rpm
+      pcluster_s3_path: mysql/el/9/aarch64/mysql-community-libs-8.4.13-1.el9.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023, rhel9, rocky9]
       arch: aarch64
-      component: devel
-      url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-devel-8.4.13-1.el9.aarch64.rpm
-      path: mysql/el/9/aarch64/mysql-community-devel-8.4.13-1.el9.aarch64.rpm
+      vendor_url: https://repo.mysql.com/yum/mysql-8.4-community/el/9/aarch64/mysql-community-devel-8.4.13-1.el9.aarch64.rpm
+      pcluster_s3_path: mysql/el/9/aarch64/mysql-community-devel-8.4.13-1.el9.aarch64.rpm
       sha256: null
       crc64nvme: null
-    - component: source
-      url: https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.tar.gz
-      path: mysql/source/mysql-8.4.13.tar.gz
-      verify: gpg
+  mysql_source:
+    track: latest
+    version: "8.4.13"
+    license: LicenseRef-GPL-2.0-with-FOSS-exception
+    verify: gpg
+    files:
+    - vendor_url: https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.tar.gz
+      pcluster_s3_path: mysql/source/mysql-8.4.13.tar.gz
       signature: https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.tar.gz.asc
       sha256: null
       crc64nvme: null
@@ -719,65 +675,65 @@ dependencies:
     files:
     - os: [amzn2023]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [amzn2023]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-amzn2023-595.112.13-1.0-1.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel8, rocky8]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel8-595.112.13-1.0-1.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.x86_64.rpm
       sha256: null
       crc64nvme: null
     - os: [rhel9, rocky9]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-rhel9-595.112.13-1.0-1.aarch64.rpm
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_amd64.deb
       verify: none
       sha256: null
       crc64nvme: null
     - os: [ubuntu2204]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2204-595.112.13_1.0-1_arm64.deb
       verify: none
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: x86_64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_amd64.deb
       verify: none
       sha256: null
       crc64nvme: null
     - os: [ubuntu2404]
       arch: aarch64
-      url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
-      path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
+      vendor_url: https://developer.download.nvidia.com/compute/nvidia-driver/595.112.13/local_installers/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
+      pcluster_s3_path: dependencies/nvidia_driver/nvidia-driver-local-repo-ubuntu2404-595.112.13_1.0-1_arm64.deb
       verify: none
       sha256: null
       crc64nvme: null
@@ -787,8 +743,8 @@ dependencies:
     license: BSD-3-Clause
     verify: github_digest
     files:
-    - url: https://github.com/openpmix/openpmix/releases/download/v5.0.11/pmix-5.0.11.tar.gz
-      path: dependencies/pmix/pmix-5.0.11.tar.gz
+    - vendor_url: https://github.com/openpmix/openpmix/releases/download/v5.0.11/pmix-5.0.11.tar.gz
+      pcluster_s3_path: dependencies/pmix/pmix-5.0.11.tar.gz
       sha256: "11d91183c4fd77117d9e7f186a1f4fde182895314b18fc5783fee7e2e5595e88"
       crc64nvme: dRuNNCC7be0=
   pypi_cfn:
@@ -800,15 +756,15 @@ dependencies:
     lock_sha256: "642941a8fb4dd6000a26b08659820856d0ff2d964903af4a498aa67bf2edc45b"
     files:
     - arch: x86_64
-      path: dependencies/PyPi/py3.14/x86_64/2026.12.03-642941a8-cfn.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-642941a8-cfn.tgz
+      build: pypi_bundle
       sha256: null
       crc64nvme: null
-      build: pypi_bundle
     - arch: aarch64
-      path: dependencies/PyPi/py3.14/aarch64/2026.12.03-642941a8-cfn.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.03-642941a8-cfn.tgz
+      build: pypi_bundle
       sha256: null
       crc64nvme: null
-      build: pypi_bundle
   pypi_cookbook:
     track: latest
     version: "2026.12.03-79e0f383"
@@ -818,15 +774,15 @@ dependencies:
     lock_sha256: "79e0f3835b694253d691e20de58dfd8ab60504862abce5e565acd3e92b23cc81"
     files:
     - arch: x86_64
-      path: dependencies/PyPi/py3.14/x86_64/2026.12.03-79e0f383-cookbook.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-79e0f383-cookbook.tgz
+      build: pypi_bundle
       sha256: null
       crc64nvme: null
-      build: pypi_bundle
     - arch: aarch64
-      path: dependencies/PyPi/py3.14/aarch64/2026.12.03-79e0f383-cookbook.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.03-79e0f383-cookbook.tgz
+      build: pypi_bundle
       sha256: null
       crc64nvme: null
-      build: pypi_bundle
   pypi_node:
     track: latest
     version: "2026.12.03-16769e68"
@@ -836,23 +792,23 @@ dependencies:
     lock_sha256: "16769e68808cb8a0afea14a83264f70d81ac608f04d10d288dc6c89d77adde77"
     files:
     - arch: x86_64
-      path: dependencies/PyPi/py3.14/x86_64/2026.12.03-16769e68-node.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-16769e68-node.tgz
+      build: pypi_bundle
       sha256: null
       crc64nvme: null
-      build: pypi_bundle
     - arch: aarch64
-      path: dependencies/PyPi/py3.14/aarch64/2026.12.03-16769e68-node.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.03-16769e68-node.tgz
+      build: pypi_bundle
       sha256: null
       crc64nvme: null
-      build: pypi_bundle
   python:
     track: "3.14.x"
     version: "3.14.10"
     license: PSF-2.0
     verify: sigstore
     files:
-    - url: https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz
-      path: dependencies/python/Python-3.14.10.tgz
+    - vendor_url: https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz
+      pcluster_s3_path: dependencies/python/Python-3.14.10.tgz
       signature: https://www.python.org/ftp/python/3.14.10/Python-3.14.10.tgz.sigstore
       sha256: null
       crc64nvme: null
@@ -862,8 +818,8 @@ dependencies:
     license: Apache-2.0
     verify: none
     files:
-    - url: https://github.com/NVIDIA/pyxis/archive/refs/tags/v0.24.0.tar.gz
-      path: dependencies/pyxis/v0.24.0.tar.gz
+    - vendor_url: https://github.com/NVIDIA/pyxis/archive/refs/tags/v0.24.0.tar.gz
+      pcluster_s3_path: dependencies/pyxis/v0.24.0.tar.gz
       sha256: "9c4cdb79a67301d8ea05951aa4d2c205f40cf6145e338214b0191add8b36d6c4"
       crc64nvme: "6WqGTAF9g3s="
   slurm:
@@ -872,8 +828,8 @@ dependencies:
     license: LicenseRef-GPL-2.0-with-OpenSSL-exception
     verify: github_digest
     files:
-    - url: https://github.com/SchedMD/slurm/releases/download/slurm-25-11-9-1/slurm-25.11.9.tar.bz2
-      path: dependencies/slurm/slurm-25.11.9.tar.bz2
+    - vendor_url: https://github.com/SchedMD/slurm/releases/download/slurm-25-11-9-1/slurm-25.11.9.tar.bz2
+      pcluster_s3_path: dependencies/slurm/slurm-25.11.9.tar.bz2
       sha256: d238138c6c029045f3764b75f142171266992d07f47970e089fae386b1031cdb
       crc64nvme: "8l5naY3waYc="
   stunnel:
@@ -882,8 +838,8 @@ dependencies:
     license: LicenseRef-GPL-2.0-with-OpenSSL-exception
     verify: gpg
     files:
-    - url: https://www.stunnel.org/downloads/stunnel-5.82.tar.gz
-      path: stunnel/stunnel-5.82.tar.gz
+    - vendor_url: https://www.stunnel.org/downloads/stunnel-5.82.tar.gz
+      pcluster_s3_path: stunnel/stunnel-5.82.tar.gz
       signature: https://www.stunnel.org/downloads/stunnel-5.82.tar.gz.asc
       sha256: null
       crc64nvme: null

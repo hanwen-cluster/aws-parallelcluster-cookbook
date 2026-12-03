@@ -42,7 +42,7 @@ packages:
     buildable: false
     externals:
       - prefix: /opt/slurm/
-        spec: slurm@<%= node['cluster']['dependencies']['slurm']['version'] %> +pmix
+        spec: slurm@<%= node['cluster']['slurm']['version'] %> +pmix
   all:
     compiler: [nvhpc, gcc, clang]
     providers:

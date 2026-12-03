@@ -37,13 +37,13 @@ def package_version
 end
 
 action_class do
-  # Download the enroot and enroot+caps packages from dependencies.yaml; returns their local paths.
+  # Download the enroot packages of this node (enroot and enroot+caps); returns their local paths.
   def download_enroot_packages
-    %w(enroot caps).map do |enroot_component|
-      path = "#{node['cluster']['sources_dir']}/#{dependency_file_name('enroot', enroot_component)}"
-      dependency_download "enroot #{enroot_component}" do
+    dependency_files('enroot').map do |record|
+      path = "#{node['cluster']['sources_dir']}/#{ParallelClusterDependencies.file_name(record)}"
+      dependency_download "enroot #{::File.basename(path)}" do
         dependency 'enroot'
-        component enroot_component
+        file_record record
         destination path
       end
       path

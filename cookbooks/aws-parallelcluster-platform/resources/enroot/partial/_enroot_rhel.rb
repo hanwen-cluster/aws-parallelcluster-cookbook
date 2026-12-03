@@ -19,15 +19,14 @@ action :install_package do
     packages prerequisites
   end
 
-  enroot_package, enroot_caps_package = download_enroot_packages
+  enroot_packages = download_enroot_packages.join(' ')
 
   bash "Install enroot" do
     user 'root'
     cwd node['cluster']['sources_dir']
     code <<-ENROOT_INSTALL
       set -e
-      yum install -y #{enroot_package}
-      yum install -y #{enroot_caps_package}
+      yum install -y #{enroot_packages}
     ENROOT_INSTALL
     retries 3
     retry_delay 5

@@ -14,15 +14,16 @@
 #     destination "#{node['cluster']['sources_dir']}/munge.tar.xz"
 #   end
 #
-# The file is picked by the node's OS and architecture (and `component` when a dependency has several
-# files per node). It comes from <artifacts_s3_url>/<path>, or from its upstream `url` when it has no path.
-# artifacts_s3_url can be https:// (public buckets) or s3:// (private test bucket, read with the instance role).
+# The file is the one the dependency installs on this node's OS and architecture; for a dependency with several
+# files per node (e.g. DCGM), pass one of dependency_files(<name>) as `file_record`. It comes from its download_url
+# when set, else from <artifacts_s3_url>/<pcluster_s3_path>. artifacts_s3_url can be https:// (public buckets)
+# or s3:// (private test bucket, read with the instance role).
 resource_name :dependency_download
 provides :dependency_download
 unified_mode true
 
 property :dependency, String, name_property: true
-property :component, [String, nil]
+property :file_record, Hash, description: 'One of dependency_files(<dependency>); default: its only file for this node'
 property :destination, String, required: true
 property :source_url, [String, nil], description: 'Download from this URL instead (e.g. a regional copy); the sha256 still applies'
 property :owner, String
@@ -32,9 +33,9 @@ property :mode, String, default: '0644'
 default_action :download
 
 action :download do
-  record = dependency_file(new_resource.dependency, new_resource.component)
+  record = new_resource.file_record || dependency_file(new_resource.dependency)
   sha256 = record['sha256']
-  raise "Dependency #{new_resource.dependency}: no sha256 for #{record['path'] || record['url']}" if sha256.to_s.empty?
+  raise "Dependency #{new_resource.dependency}: no sha256 for #{ParallelClusterDependencies.file_name(record)}" if sha256.to_s.empty?
   url = new_resource.source_url || ParallelClusterDependencies.file_url(record, node['cluster']['artifacts_s3_url'])
   destination = new_resource.destination
 

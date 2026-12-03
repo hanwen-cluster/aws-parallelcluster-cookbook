@@ -18,8 +18,8 @@ def python_dependency(version)
   {
     'version' => version,
     'files' => [
-      { 'url' => "https://www.python.org/ftp/python/#{version}/Python-#{version}.tgz",
-        'path' => "dependencies/python/Python-#{version}.tgz", 'sha256' => 'abc' },
+      { 'vendor_url' => "https://www.python.org/ftp/python/#{version}/Python-#{version}.tgz",
+        'pcluster_s3_path' => "dependencies/python/Python-#{version}.tgz", 'sha256' => 'abc' },
     ],
   }
 end
@@ -33,7 +33,7 @@ describe 'install_pyenv:run' do
         cached(:chef_run) do
           runner = runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
             node.override['cluster']['system_pyenv_root'] = system_pyenv_root
-            node.override['cluster']['dependencies']['python'] = python_dependency(python_version)
+            node.override['cluster']['python'] = python_dependency(python_version)
           end
           ConvergeInstallPyenv.run(runner)
         end
@@ -69,7 +69,7 @@ describe 'install_pyenv:run' do
         cached(:chef_run) do
           runner = runner(platform: platform, version: version, step_into: 'install_pyenv') do |node|
             node.override['cluster']['system_pyenv_root'] = 'default_system_pyenv_root'
-            node.override['cluster']['dependencies']['python'] = python_dependency(python_version)
+            node.override['cluster']['python'] = python_dependency(python_version)
           end
           ConvergeInstallPyenv.run(runner, python_version: python_version, pyenv_root: system_pyenv_root)
         end
@@ -97,7 +97,7 @@ describe 'install_pyenv:run' do
       context "when the python version differs from dependencies.yaml" do
         cached(:chef_run) do
           runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
-            node.override['cluster']['dependencies']['python'] = python_dependency('3.14.10')
+            node.override['cluster']['python'] = python_dependency('3.14.10')
           end
         end
 
@@ -124,7 +124,7 @@ describe 'install_pyenv:run' do
           cached(:python_version) { '3.14.10' }
           cached(:chef_run) do
             runner = runner(platform: platform, version: version, step_into: ['install_pyenv']) do |node|
-              node.override['cluster']['dependencies']['python'] = python_dependency(python_version)
+              node.override['cluster']['python'] = python_dependency(python_version)
             end
             ConvergeInstallPyenv.run(runner, user_only: true, user: user, python_version: python_version, pyenv_root: pyenv_root)
           end

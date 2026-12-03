@@ -144,9 +144,9 @@ end
 dcgm_dependency = {
   'version' => '4.8.0-2',
   'files' => %w(x86_64 aarch64).product(%w(core cuda)).map do |arch, component|
-    { 'arch' => arch, 'component' => component,
-      'url' => "https://developer.download.nvidia.com/compute/cuda/repos/x/#{component}-#{arch}.pkg",
-      'path' => "dependencies/nvidia_dcgm/x/#{component}-#{arch}.pkg", 'sha256' => 'abc' }
+    { 'arch' => arch,
+      'vendor_url' => "https://developer.download.nvidia.com/compute/cuda/repos/x/#{component}-#{arch}.pkg",
+      'pcluster_s3_path' => "dependencies/nvidia_dcgm/x/#{component}-#{arch}.pkg", 'sha256' => 'abc' }
   end,
 }
 
@@ -164,7 +164,7 @@ describe 'nvidia_dcgm:setup' do
         cached(:node) { chef_run.node }
 
         it 'does not install datacenter gpu manager' do
-          is_expected.not_to run_bash('Install DCGM core')
+          is_expected.not_to run_bash('Install DCGM')
         end
       end
 
@@ -175,7 +175,7 @@ describe 'nvidia_dcgm:setup' do
             allow(res).to receive(:dcgmi_installed?).and_return(false)
           end
           runner(platform: platform, version: version, step_into: ['nvidia_dcgm']) do |node|
-            node.override['cluster']['dependencies']['dcgm'] = dcgm_dependency
+            node.override['cluster']['dcgm'] = dcgm_dependency
           end
         end
 
@@ -188,13 +188,13 @@ describe 'nvidia_dcgm:setup' do
           it 'downloads and installs the dependencies.yaml DCGM packages' do
             sources_dir = chef_run.node['cluster']['sources_dir']
             %w(core cuda).each do |component|
-              is_expected.to download_dependency_download("dcgm #{component}").with(
-                dependency: 'dcgm', component: component, destination: "#{sources_dir}/#{component}-x86_64.pkg"
+              is_expected.to download_dependency_download("dcgm #{component}-x86_64.pkg").with(
+                dependency: 'dcgm', destination: "#{sources_dir}/#{component}-x86_64.pkg"
               )
-              installer = platform == 'ubuntu' ? 'dpkg -i' : 'yum install -y'
-              is_expected.to run_bash("Install DCGM #{component}")
-                .with_code(%r{#{installer} #{sources_dir}/#{component}-x86_64.pkg})
             end
+            installer = platform == 'ubuntu' ? 'dpkg -i' : 'yum install -y'
+            is_expected.to run_bash('Install DCGM')
+              .with_code(%r{#{installer} #{sources_dir}/core-x86_64.pkg #{sources_dir}/cuda-x86_64.pkg})
           end
         end
 
@@ -225,8 +225,7 @@ describe 'nvidia_dcgm:setup' do
         end
 
         it 'does not install datacenter gpu manager' do
-          is_expected.not_to run_bash('Install DCGM core')
-          is_expected.not_to run_bash('Install DCGM cuda')
+          is_expected.not_to run_bash('Install DCGM')
         end
       end
     end

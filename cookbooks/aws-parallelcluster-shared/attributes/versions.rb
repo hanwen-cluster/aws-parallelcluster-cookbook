@@ -1,6 +1,6 @@
 # Python Version
 # Derived from dependencies.yaml; used in virtualenv paths.
-default['cluster']['python-version'] = node['cluster']['dependencies']['python']['version']
+default['cluster']['python-version'] = node['cluster']['python']['version']
 default['cluster']['python-major-minor-version'] = node['cluster']['python-version'].split('.')[0, 2].join('.')
 
 # Test mode: install Python and dependencies from internet instead of pre-built S3 packages

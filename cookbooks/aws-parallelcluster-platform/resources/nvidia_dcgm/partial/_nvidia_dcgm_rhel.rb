@@ -13,23 +13,25 @@
 # See the License for the specific language governing permissions and limitations under the License.
 
 action :install_package do
-  %w(core cuda).each do |dcgm_component|
-    package_file = "#{node['cluster']['sources_dir']}/#{dependency_file_name('dcgm', dcgm_component)}"
-    dependency_download "dcgm #{dcgm_component}" do
+  # The DCGM packages of this node: core and the build for the CUDA major the AMI ships.
+  package_files = dependency_files('dcgm').map do |record|
+    package_file = "#{node['cluster']['sources_dir']}/#{ParallelClusterDependencies.file_name(record)}"
+    dependency_download "dcgm #{::File.basename(package_file)}" do
       dependency 'dcgm'
-      component dcgm_component
+      file_record record
       destination package_file
     end
+    package_file
+  end
 
-    bash "Install DCGM #{dcgm_component}" do
-      user 'root'
-      cwd node['cluster']['sources_dir']
-      code <<-DCGM_INSTALL
-      set -e
-      yum install -y #{package_file}
-      DCGM_INSTALL
-      retries 3
-      retry_delay 5
-    end
+  bash "Install DCGM" do
+    user 'root'
+    cwd node['cluster']['sources_dir']
+    code <<-DCGM_INSTALL
+    set -e
+    yum install -y #{package_files.join(' ')}
+    DCGM_INSTALL
+    retries 3
+    retry_delay 5
   end
 end

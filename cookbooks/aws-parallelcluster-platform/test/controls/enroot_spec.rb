@@ -12,7 +12,7 @@
 control 'tag:install_expected_version_of_enroot_installed' do
   only_if { !os_properties.on_docker? && ['yes', true, 'true'].include?(node['cluster']['nvidia']['enabled']) }
 
-  expected_enroot_version = node['cluster']['dependencies']['enroot']['version']
+  expected_enroot_version = node['cluster']['enroot']['version']
 
   describe "enroot version is expected to be #{expected_enroot_version}" do
     subject { command('enroot version').stdout.strip() }

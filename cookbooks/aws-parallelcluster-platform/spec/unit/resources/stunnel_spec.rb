@@ -32,10 +32,10 @@ describe 'stunnel:setup' do
         runner = runner(platform: platform, version: version, step_into: ['stunnel']) do |node|
           node.override['cluster']['sources_dir'] = sources_dir
           node.override['cluster']['artifacts_s3_url'] = artifacts_s3_url
-          node.override['cluster']['dependencies']['stunnel'] = {
+          node.override['cluster']['stunnel'] = {
             'version' => stunnel_version,
-            'files' => [{ 'url' => "https://www.stunnel.org/downloads/stunnel-#{stunnel_version}.tar.gz",
-                          'path' => "stunnel/stunnel-#{stunnel_version}.tar.gz", 'sha256' => 'stunnel_checksum' }],
+            'files' => [{ 'vendor_url' => "https://www.stunnel.org/downloads/stunnel-#{stunnel_version}.tar.gz",
+                          'pcluster_s3_path' => "stunnel/stunnel-#{stunnel_version}.tar.gz", 'sha256' => 'stunnel_checksum' }],
           }
         end
 

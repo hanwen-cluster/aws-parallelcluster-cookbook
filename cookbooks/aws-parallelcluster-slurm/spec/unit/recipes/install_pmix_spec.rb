@@ -29,10 +29,10 @@ describe 'aws-parallelcluster-slurm::install_pmix' do
             runner(platform: platform, version: version) do |node|
               node.override['cluster']['artifacts_s3_url'] = cluster_artifacts_s3_url
               node.override['cluster']['sources_dir'] = cluster_sources_dir
-              node.override['cluster']['dependencies']['pmix'] = {
+              node.override['cluster']['pmix'] = {
                 'version' => pmix_version,
-                'files' => [{ 'url' => "https://github.com/openpmix/openpmix/releases/download/v#{pmix_version}/pmix-#{pmix_version}.tar.gz",
-                              'path' => "dependencies/pmix/pmix-#{pmix_version}.tar.gz", 'sha256' => pmix_sha256 }],
+                'files' => [{ 'vendor_url' => "https://github.com/openpmix/openpmix/releases/download/v#{pmix_version}/pmix-#{pmix_version}.tar.gz",
+                              'pcluster_s3_path' => "dependencies/pmix/pmix-#{pmix_version}.tar.gz", 'sha256' => pmix_sha256 }],
               }
             end.converge(described_recipe)
           end
