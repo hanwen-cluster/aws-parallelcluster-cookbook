@@ -43,7 +43,91 @@ dependencies:
     version: "19.4.46"
     license: Apache-2.0
     verify: omnitruck
-    files: []
+    files:
+    - os: [amzn2023]
+      arch: x86_64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/amazon/2023/cinc-19.4.46-3.amazon2023.x86_64.rpm
+      pcluster_s3_path: cinc/amazon/2023/cinc-19.4.46-1.amazon2023.x86_64.rpm
+      checksum_file: true
+      sha256: d523de2cf30e966c55e29c50a624803475b8f5702b94eb5e5c46f311d76d2dea
+      crc64nvme: "5PsLpp+nnZs="
+    - os: [amzn2023]
+      arch: aarch64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/amazon/2023/cinc-19.4.46-3.amazon2023.aarch64.rpm
+      pcluster_s3_path: cinc/amazon/2023/cinc-19.4.46-1.amazon2023.aarch64.rpm
+      checksum_file: true
+      sha256: "9b02e9b00a6cf01bd2486a50352c699a9af9cf994dc5e56afa19976d0c362386"
+      crc64nvme: bryikP7KDjE=
+    - os: [rhel8, rocky8]
+      arch: x86_64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/8/cinc-19.4.46-3.el8.x86_64.rpm
+      pcluster_s3_path: cinc/el/8/cinc-19.4.46-1.el8.x86_64.rpm
+      checksum_file: true
+      sha256: c26818ca43c417b112f5ed14aa2361074582467076b04852780db0cfe21a8d8d
+      crc64nvme: D5fVz/WzFAA=
+    - os: [rhel8, rocky8]
+      arch: aarch64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/8/cinc-19.4.46-3.el8.aarch64.rpm
+      pcluster_s3_path: cinc/el/8/cinc-19.4.46-1.el8.aarch64.rpm
+      checksum_file: true
+      sha256: "0cf338635770f276e6f82aa55d0dc9db945ab8f9d6aac16f9bdc4a7c1edf0116"
+      crc64nvme: hPgLJ3dXWP4=
+    - os: [rhel9, rocky9]
+      arch: x86_64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/9/cinc-19.4.46-3.el9.x86_64.rpm
+      pcluster_s3_path: cinc/el/9/cinc-19.4.46-1.el9.x86_64.rpm
+      checksum_file: true
+      sha256: a131bdc62ce2d60e031a1346ba3915ecbea36beb5d279f32fd810a145e80f971
+      crc64nvme: MSCzldk//9I=
+    - os: [rhel9, rocky9]
+      arch: aarch64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/el/9/cinc-19.4.46-3.el9.aarch64.rpm
+      pcluster_s3_path: cinc/el/9/cinc-19.4.46-1.el9.aarch64.rpm
+      checksum_file: true
+      sha256: fb2ddc473ddee96418956144df894defecd61b1c46bc4b4a0ab0d57eaa248257
+      crc64nvme: "5g2YXByzWF8="
+    - os: [ubuntu2204]
+      arch: x86_64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/22.04/cinc_19.4.46-3_amd64.deb
+      pcluster_s3_path: cinc/ubuntu/22.04/cinc_19.4.46-1_amd64.deb
+      checksum_file: true
+      sha256: fb419dbbee156f5df23d9c6f86519f22ec220bf23ef7e04749d3ce9f2745e8e2
+      crc64nvme: UL+n476RfPo=
+    - os: [ubuntu2204]
+      arch: aarch64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/22.04/cinc_19.4.46-3_arm64.deb
+      pcluster_s3_path: cinc/ubuntu/22.04/cinc_19.4.46-1_arm64.deb
+      checksum_file: true
+      sha256: "842287566a906b61b5efc757366adf687fd774f23b027cfaf9276e64a629d289"
+      crc64nvme: TP4Fy49+4KQ=
+    - os: [ubuntu2404]
+      arch: x86_64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/24.04/cinc_19.4.46-3_amd64.deb
+      pcluster_s3_path: cinc/ubuntu/24.04/cinc_19.4.46-1_amd64.deb
+      checksum_file: true
+      sha256: "71dd1056fc86b29b94d95798d087df8ad081670d070f01dbc38a87e9f8e02a22"
+      crc64nvme: PL50oX7vizs=
+    - os: [ubuntu2404]
+      arch: aarch64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/24.04/cinc_19.4.46-3_arm64.deb
+      pcluster_s3_path: cinc/ubuntu/24.04/cinc_19.4.46-1_arm64.deb
+      checksum_file: true
+      sha256: "28ea28866aacbac77fdca0b3550c6700225624d345592cddbeb6b1b929a2b107"
+      crc64nvme: Jn7BRnP6uFE=
+    - os: [ubuntu2604]
+      arch: x86_64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/26.04/cinc_19.4.46-3_amd64.deb
+      pcluster_s3_path: cinc/ubuntu/26.04/cinc_19.4.46-1_amd64.deb
+      checksum_file: true
+      sha256: "6b22bdd5787b9132d1ab2950a4ef9767d1370e2335be7ed585272c58cd420420"
+      crc64nvme: cY1fiXj9scM=
+    - os: [ubuntu2604]
+      arch: aarch64
+      vendor_url: https://packages.cinc.sh/files/stable/cinc/19.4.46/ubuntu/26.04/cinc_19.4.46-3_arm64.deb
+      pcluster_s3_path: cinc/ubuntu/26.04/cinc_19.4.46-1_arm64.deb
+      checksum_file: true
+      sha256: "998eddb16ff05b3b7c01271edea62d2cff702dcc89dc6f153cf5c9e30ea5d9d1"
+      crc64nvme: Sv4rm427L7Q=
   cuda:
     track: "13.2.x"
     version: "13.2.2"
@@ -541,8 +625,8 @@ dependencies:
     files:
     - vendor_url: https://github.com/benmcollins/libjwt/archive/refs/tags/v1.18.3.tar.gz
       pcluster_s3_path: dependencies/jwt/v1.18.3.tar.gz
-      sha256: null
-      crc64nvme: null
+      sha256: cf5c79c98d8330520b3f5099d594f23bb0f98cbd1743b72a8627b1cb1ab18e7b
+      crc64nvme: TBdY6ZkPkdQ=
   munge:
     track: latest
     version: "0.5.18"
@@ -763,22 +847,22 @@ dependencies:
       crc64nvme: K3xch+tAU94=
   pypi_cookbook:
     track: latest
-    version: "2026.12.03-79e0f383"
+    version: "2026.12.04-fb14ba94"
     license: NOASSERTION
     verify: pypi
     lock: pypi/cookbook.lock
-    lock_sha256: "14d504646680915116e9ba4e5b6606aad31ddb93d22624a9d1f3d68c1228c61d"
+    lock_sha256: fb14ba94245f738c1e8df891d861c38d46cc971f8eef4e57613492a48dc4a5e7
     files:
     - arch: x86_64
-      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.03-79e0f383-cookbook.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/x86_64/2026.12.04-fb14ba94-cookbook.tgz
       build: pypi_bundle
-      sha256: f169982a300bc1e4f4eeba898b20a373c0fd1d2dd9858103eaacb50cac3e1198
-      crc64nvme: xJCpFk9ixiI=
+      sha256: fa71444cf087d1e72a24ca4bea3d464bc5b3923dccd5684b3466551b2f9199b7
+      crc64nvme: VGvuva9dEsY=
     - arch: aarch64
-      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.03-79e0f383-cookbook.tgz
+      pcluster_s3_path: dependencies/PyPi/py3.14/aarch64/2026.12.04-fb14ba94-cookbook.tgz
       build: pypi_bundle
-      sha256: fdb6f1a3060ca12649f6b29e24184b9185716f9be1a4d0ea79ff6c6578b737a2
-      crc64nvme: "7TNK7DRUyYk="
+      sha256: cec837a88fb8a322ab05eab075e438c00c318d3caacf8e9ea979ebd393101d85
+      crc64nvme: WCQ41v5NJxg=
   pypi_node:
     track: latest
     version: "2026.12.03-16769e68"
