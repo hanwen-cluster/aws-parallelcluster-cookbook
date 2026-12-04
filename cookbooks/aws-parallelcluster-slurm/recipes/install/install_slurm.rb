@@ -19,40 +19,27 @@ slurm_dependencies 'Install slurm dependencies'
 
 slurm_install_dir = node['cluster']['slurm']['install_dir']
 
-slurm_version = node['cluster']['slurm']['version']
 slurm_commit = node['cluster']['slurm']['commit']
 slurm_branch = node['cluster']['slurm']['branch']
-slurm_tar_name = if !slurm_commit.empty?
-                   "#{slurm_commit}"
-                 elsif !slurm_branch.empty?
-                   "#{slurm_branch}"
-                 else
-                   "slurm-#{slurm_version}"
-                 end
-slurm_tarball = "#{node['cluster']['sources_dir']}/#{slurm_tar_name}.tar.gz"
-slurm_url = "#{node['cluster']['slurm']['base_url']}/#{slurm_tar_name}.tar.gz"
-slurm_sha256 = if slurm_branch.empty?
-                 node['cluster']['slurm']['sha256']
-               end
+slurm_dev_ref = slurm_commit.empty? ? slurm_branch : slurm_commit
 
 include_recipe 'aws-parallelcluster-slurm::slurm_users'
 
 # Get slurm tarball.
-# When base_url points to an s3:// location (e.g. a private bucket), use remote_object,
-# which performs an authenticated download via `aws s3 cp`.
-if slurm_url.start_with?('s3://')
-  remote_object slurm_tarball do
-    url slurm_url
+if slurm_dev_ref.empty?
+  # The release tarball from dependencies.yaml, e.g. slurm-25.11.9.tar.bz2, which extracts to slurm-25.11.9/.
+  slurm_tarball = "#{node['cluster']['sources_dir']}/#{dependency_file_name('slurm')}"
+  slurm_source_dir = ::File.basename(slurm_tarball).sub(/\.tar\.(bz2|gz|xz)$/, '')
+  dependency_download 'slurm' do
     destination slurm_tarball
   end
 else
-  remote_file slurm_tarball do
-    source slurm_url
-    mode '0644'
-    retries 3
-    retry_delay 5
-    checksum slurm_sha256
-    action :create_if_missing
+  # Development builds of a Slurm commit or branch: the GitHub archive (or a copy under base_url), no checksum.
+  slurm_tarball = "#{node['cluster']['sources_dir']}/#{slurm_dev_ref}.tar.gz"
+  slurm_source_dir = "slurm-#{slurm_dev_ref}"
+  remote_object slurm_tarball do
+    url "#{node['cluster']['slurm']['base_url']}/#{slurm_dev_ref}.tar.gz"
+    destination slurm_tarball
   end
 end
 
@@ -96,7 +83,7 @@ bash 'make install' do
     source #{cookbook_virtualenv_path}/bin/activate
 
     tar xf #{slurm_tarball}
-    cd slurm-#{slurm_tar_name}
+    cd #{slurm_source_dir}
 
     # Apply possible Slurm patches
     shopt -s nullglob  # with this an empty slurm_patches directory does not trigger the loop
@@ -132,7 +119,7 @@ bash 'copy license stuff' do
   cwd Chef::Config[:file_cache_path]
   code <<-SLURMLICENSE
     set -e
-    cd slurm-#{slurm_tar_name}
+    cd #{slurm_source_dir}
     cp -v COPYING #{node['cluster']['license_dir']}/slurm/COPYING
     cp -v DISCLAIMER #{node['cluster']['license_dir']}/slurm/DISCLAIMER
     cp -v LICENSE.OpenSSL #{node['cluster']['license_dir']}/slurm/LICENSE.OpenSSL
