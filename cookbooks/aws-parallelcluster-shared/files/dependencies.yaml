@@ -535,14 +535,14 @@ dependencies:
       crc64nvme: "dnsqcoQHgXQ="
   jwt:
     track: "1.x"
-    version: "1.18.4"
+    version: "1.18.3"
     license: MPL-2.0
     verify: none
     files:
-    - vendor_url: https://github.com/benmcollins/libjwt/archive/refs/tags/v1.18.4.tar.gz
-      pcluster_s3_path: dependencies/jwt/v1.18.4.tar.gz
-      sha256: "8496257cb39ee7dddfdfc919e7b80a997399b0319f9fdcbefd374b0e4f147159"
-      crc64nvme: "Sojz0OiHU3A="
+    - vendor_url: https://github.com/benmcollins/libjwt/archive/refs/tags/v1.18.3.tar.gz
+      pcluster_s3_path: dependencies/jwt/v1.18.3.tar.gz
+      sha256: null
+      crc64nvme: null
   munge:
     track: "latest"
     version: "0.5.18"
