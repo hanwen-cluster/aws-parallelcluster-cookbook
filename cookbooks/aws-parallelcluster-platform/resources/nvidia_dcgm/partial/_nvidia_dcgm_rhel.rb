@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and limitations under the License.
 
 action :install_package do
-  # The DCGM packages of this node: core and the build for the CUDA major the AMI ships.
+  # The DCGM packages of this node: core, the build for the CUDA major the AMI ships, and the packages they require.
   package_files = dependency_files('dcgm').map do |record|
     package_file = "#{node['cluster']['sources_dir']}/#{ParallelClusterDependencies.file_name(record)}"
     dependency_download "dcgm #{::File.basename(package_file)}" do
