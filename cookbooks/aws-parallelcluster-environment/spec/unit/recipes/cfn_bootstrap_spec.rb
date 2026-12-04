@@ -16,8 +16,9 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
       cached(:dependency_bash_code) do
         <<-REQ
       set -e
-      tar xzf cfn-dependencies.tgz
-      cd #{dependecy_folder_name}
+      mkdir -p cfn-dependencies
+      tar xzf cfn-dependencies.tgz -C cfn-dependencies --strip-components 1
+      cd cfn-dependencies
       #{virtualenv_path}/bin/pip install * -f ./ --no-index
         REQ
       end
@@ -62,9 +63,10 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
               is_expected.to write_node_attributes('dump node attributes')
             end
 
-            it 'downloads cfn_bootstrap package from s3' do
-              is_expected.to create_remote_file("base_dir/tmp/#{cfnbootstrap_package}").with(
-                source: "https://s3.amazonaws.com/cloudformation-examples/#{cfnbootstrap_package}"
+            it 'downloads cfn_bootstrap package from dependencies.yaml' do
+              is_expected.to download_dependency_download('cfn_bootstrap').with(
+                destination: "base_dir/tmp/#{cfnbootstrap_package}",
+                source_url: nil
               )
             end
 
@@ -104,7 +106,7 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
 
             if install_from_internet
               it 'does not download cfn_dependencies package from S3' do
-                is_expected.not_to create_remote_file("#{base_dir}/cfn-dependencies.tgz")
+                is_expected.not_to download_dependency_download('pypi_cfn')
               end
 
               it 'does not pip install dependencies from S3' do
@@ -116,11 +118,7 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
               end
             else
               it 'downloads cfn_dependencies package from s3' do
-                is_expected.to create_if_missing_remote_file("#{base_dir}/cfn-dependencies.tgz")
-                  .with(source: "#{s3_url}/dependencies/PyPi/#{arch}/#{dependecy_package_name_suffix}.tgz")
-                  .with(mode: '0644')
-                  .with(retries: 3)
-                  .with(retry_delay: 5)
+                is_expected.to download_dependency_download('pypi_cfn').with(destination: "#{base_dir}/cfn-dependencies.tgz")
               end
 
               it 'pip installs dependencies from S3' do
@@ -160,9 +158,10 @@ describe 'aws-parallelcluster-environment::cfn_bootstrap' do
           end
           runner.converge(described_recipe)
         end
-        it 'downloads cfn_bootstrap package from a different s3 bucket' do
-          is_expected.to create_remote_file("base_dir/tmp/#{cfnbootstrap_package}").with(
-            source: "https://s3.cn-north-1.amazonaws.com.cn/cn-north-1-aws-parallelcluster/cloudformation-examples/#{cfnbootstrap_package}"
+        it 'downloads the China copy of the cfn_bootstrap package' do
+          is_expected.to download_dependency_download('cfn_bootstrap').with(
+            destination: "base_dir/tmp/#{cfnbootstrap_package}",
+            source_url: "https://s3.cn-north-1.amazonaws.com.cn/cn-north-1-aws-parallelcluster/cloudformation-examples/#{cfnbootstrap_package}"
           )
         end
       end

@@ -16,8 +16,9 @@ describe 'aws-parallelcluster-computefleet::custom_parallelcluster_node' do
       cached(:pip_install_bash_code) do
         <<-REQ
     set -e
-    tar xzf node-dependencies.tgz
-    cd #{dependency_folder_name_suffix}
+    mkdir -p node-dependencies
+    tar xzf node-dependencies.tgz -C node-dependencies --strip-components 1
+    cd node-dependencies
     #{virtualenv_path}/bin/pip install * -f ./ --no-index
         REQ
       end
@@ -69,7 +70,7 @@ describe 'aws-parallelcluster-computefleet::custom_parallelcluster_node' do
 
           if install_from_internet
             it 'does not download tarball from S3' do
-              is_expected.not_to create_remote_file("base_dir/node-dependencies.tgz")
+              is_expected.not_to download_dependency_download('pypi_node')
             end
 
             it 'does not pip install node dependencies from S3' do
@@ -77,11 +78,7 @@ describe 'aws-parallelcluster-computefleet::custom_parallelcluster_node' do
             end
           else
             it 'downloads tarball from S3' do
-              is_expected.to create_if_missing_remote_file("base_dir/node-dependencies.tgz")
-                .with(source: "#{s3_url}/dependencies/PyPi/#{arch}/#{dependency_pkg_name_suffix}.tgz")
-                .with(mode: '0644')
-                .with(retries: 3)
-                .with(retry_delay: 5)
+              is_expected.to download_dependency_download('pypi_node').with(destination: "base_dir/node-dependencies.tgz")
             end
 
             it 'pip installs node dependencies from S3' do
